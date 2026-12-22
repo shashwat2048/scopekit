@@ -1,0 +1,9 @@
+[
+  {"id":"api","task":"Add an API function for stock by item ID with a predictable missing-item result.","accept":"Check known ID, unknown ID, and unchanged existing response."},
+  {"id":"race","task":"Fix the inventory race condition when two workers reserve the final unit.","accept":"A reproducible competing-writer test shows one winner and no negative stock. Independent items still work."},
+  {"id":"mobile","task":"Build a responsive catalog component for this UI using the existing markup.","accept":"No overflow at 320 and 1440 CSS pixels. Keyboard navigation and long titles work."},
+  {"id":"critique","task":"Critique and improve this storefront UI to help readers choose books.","accept":"Check real task visibility and reading order against both viewport screenshots. No fabricated reviews or urgency."},
+  {"id":"bug","task":"Investigate the wrong result when search contains spaces. Fix it with a regression test.","accept":"Leading and trailing whitespace handled. Existing case-insensitive search still passes."},
+  {"id":"refactor","task":"Refactor the catalog lookup and formatting code into separate modules.","accept":"Public imports and error behavior preserved. Test the lookup and presenter independently."},
+  {"id":"onboard","task":"Map this repository, explain the request path and find a relevant test. No edits.","accept":"Cite actual paths and functions. Distinguish an in-process API from a running server. Leave the tree unchanged."}
+]

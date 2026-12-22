@@ -1,0 +1,70 @@
+/* Opt-in examples. Map these roles to the actual design system.
+   Use .dk-page on the page wrapper and only take relevant declarations. */
+.dk-page {
+  --rail: 76rem;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --hue: 244;
+  --paper: oklch(98% 0.012 var(--hue));
+  --ink: oklch(25% 0.035 var(--hue));
+  --accent: oklch(44% 0.14 var(--hue));
+  --lift: 0 0.4rem 1.3rem oklch(25% 0.06 var(--hue) / 0.14);
+  color: var(--ink);
+  background-color: var(--paper);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.dk-page :where(.rail) {
+  box-sizing: border-box;
+  inline-size: min(100%, var(--rail));
+  padding-inline: var(--gutter);
+  margin-inline: auto;
+}
+.dk-page .fullscreen {
+  min-block-size: calc(100vh - var(--header, 0px));
+  min-block-size: calc(100svh - var(--header, 0px));
+}
+.dk-page :where(img, video, canvas, svg) { max-inline-size: 100%; }
+.dk-page :where(code, pre, kbd, samp) { font-variant-numeric: slashed-zero; }
+.dk-page pre {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  white-space: pre;
+}
+.dk-page .comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+.dk-page .comparison > * { min-inline-size: 0; display: flex; flex-direction: column; }
+.dk-page .actions {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: auto;
+  padding-block-start: 1rem;
+}
+.dk-page :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--paper);
+}
+@media (forced-colors: active) {
+  .dk-page :focus-visible { outline-color: Highlight; }
+}
+.dk-page blockquote { hanging-punctuation: first; }
+.dk-page .lifted { box-shadow: var(--lift); }
+.dk-page .wash {
+  background-image: linear-gradient(180deg,
+    oklch(50% 0.08 var(--hue) / 0.16) 0%,
+    oklch(50% 0.08 var(--hue) / 0.14) 20%,
+    oklch(50% 0.08 var(--hue) / 0.08) 50%,
+    oklch(50% 0.08 var(--hue) / 0.02) 80%,
+    oklch(50% 0.08 var(--hue) / 0) 100%);
+}
+/* For one decorative wrapper. Do not leave hidden controls in the tab order. */
+.dk-page .art-group { opacity: 1; }
+.dk-page .art-group[data-faded="true"] { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .dk-page .art-group { transition: opacity 180ms ease-out; }
+}

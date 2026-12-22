@@ -1,0 +1,309 @@
+"""Integration tests. Everything runs under temporary Git repositories and homes."""
+from pathlib import Path
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+import json
+import shutil
+
+KIT = Path(__file__).resolve().parents[1]
+
+class KitTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name) / 'Home with spaces'
+        self.repo = Path(tmp.name) / 'work tree'
+        self.repo.mkdir()
+        self.home.mkdir()
+        self.env = {k:v for k,v in os.environ.items() if not k.startswith('GIT_') and k not in ('CODEX_HOME','CLAUDE_CONFIG_DIR')}
+        self.env.update(HOME=str(self.home), GIT_CONFIG_NOSYSTEM='1')
+        self.env['USERPROFILE']=str(self.home)
+        self.git('init','-q')
+        self.git('config','user.email','local@example.invalid')
+        self.git('config','user.name','Local test')
+
+    def call(self,*args,expect=0,cwd=None):
+        result = subprocess.run(args,cwd=cwd or self.repo,env=self.env,text=True,encoding="utf8",capture_output=True)
+        self.assertEqual(result.returncode,expect,(args,result.stdout,result.stderr))
+        return result.stdout
+
+    def git(self,*args):
+        return self.call('git',*args)
+
+    def cli(self,*args,**kwargs):
+        return self.call(sys.executable,'-I',KIT/'kit.py',*args,**kwargs)
+
+    def put(self,name,body):
+        p=self.repo/name
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_text(body)
+        return p
+
+    def commit(self):
+        self.git('add','.')
+        self.git('commit','-qm','test fixture')
+
+    def backend(self):
+        self.put('api/manage.py','import django\n')
+        self.put('api/requirements.txt','Django\ncelery\n')
+        self.put('api/Makefile','lint:\n\t@echo do-not-run\ntest:\n\texit 1\n')
+        self.put('api/billing/models.py','class Ledger:\n    def debit(self):\n        return 1\n')
+        self.put('api/billing/tasks.py','from .models import Ledger\nLedger().debit()\n')
+        self.put('api/billing/urls.py','urlpatterns=[]\n')
+
+    def frontend(self):
+        self.put('web/package.json','{"dependencies":{"next":"1","react":"1"},"scripts":{"lint":"do-not-run","test":"do-not-run"}}')
+        self.put('web/app/page.tsx','export default function Page() { return <Cart /> }\n')
+        self.put('web/components/Cart.tsx','// export const Bogus = 0\nexport interface Props {}\nexport const Cart = () => <div />\n')
+        self.put('web/pnpm-lock.yaml','')
+
+    def test_backend(self):
+        self.backend()
+        report=self.cli('map')
+        self.assertIn('Backend hints',report)
+        self.assertIn('api/billing',report)
+        self.assertIn('lint',report)
+        routes=next(line for line in report.splitlines() if line.startswith('- Routes and HTTP'))
+        self.assertIn('urls.py',routes)
+        self.assertNotIn('models.py',routes)
+        self.assertNotIn('do-not-run',report)
+        self.assertIn('Ledger.debit',self.cli('outline','api/billing/models.py'))
+        self.assertIn('uses/imports 2',self.cli('find','debit'))
+        self.assertIn('Ledger.debit',self.cli('find','debit',cwd=self.repo/'api'))
+        self.assertIn('0 rows',self.cli('find','debit','--in-dir','other'))
+
+    def test_frontend(self):
+        self.frontend()
+        report=self.cli('map')
+        self.assertIn('Frontend hints',report)
+        self.assertIn('pnpm-lock',report)
+        self.assertNotIn('do-not-run',report)
+        self.assertIn('~decl Cart',self.cli('find','Cart'))
+        self.assertIn('~decl Props',self.cli('outline','web/components/Cart.tsx'))
+        self.assertIn('0 rows',self.cli('find','Bogus'))
+
+    def test_fullstack(self):
+        self.backend()
+        self.frontend()
+        self.assertIn('Full-stack hints',self.cli('map'))
+        self.assertIn('Frontend hints',self.cli('map','--in-dir','web'))
+        self.assertIn('Backend hints',self.cli('map','--in-dir','api'))
+
+    def test_git_changes(self):
+        self.backend()
+        self.frontend()
+        self.commit()
+        self.put('api/billing/models.py','class Ledger:\n    def debit(self):\n        return 3\n')
+        self.git('add','api/billing/models.py')
+        self.put('web/app/page.tsx','export default function Page() { return null }\n')
+        self.put('new.py','def new_one(): pass\n')
+        (self.repo/'api/billing/tasks.py').unlink()
+        report=self.cli('changes','--base','HEAD')
+        for label in ('Ledger.debit','Page','new_one','tasks.py'):
+            self.assertIn(label,report)
+        self.cli('changes','--base','missing-ref',expect=1)
+        self.assertIn('hidden',self.cli('find','debit','--limit','1'))
+
+    def test_ignore_and_symlinks(self):
+        self.put('hidden.py','def privateMarker(): pass\n')
+        self.put('skip.py','def privateMarker(): pass\n')
+        self.commit()
+        self.put('.gitignore','excluded.py\n')
+        self.put('.cursorignore','hidden.py\n')
+        self.put('.agentignore','skip.py\n')
+        for f in ['secrets.py','.env.py','excluded.py','node_modules/a.js','credentials.py','generated/a.ts']:
+            self.put(f,'def privateMarker(): pass\n')
+        outside=self.home/'outside.py'
+        outside.write_text('def privateMarker(): pass\n')
+        if os.name!='nt': (self.repo/'link.py').symlink_to(outside)
+        self.assertIn('0 rows',self.cli('find','privateMarker'))
+        for f in ['link.py','../outside.py','hidden.py','excluded.py']:
+            self.cli('outline',f,expect=1)
+
+    def test_default_install(self):
+        self.backend()
+        self.cli('install','--agents','all','--dry-run')
+        self.assertFalse((self.repo/'.scopekit').exists())
+        self.assertFalse((self.home/'.scopekit-state').exists())
+        self.cli('install','--agents','all')
+        self.cli('verify')
+        self.assertIn('Already current',self.cli('install'))
+        for p in ('AGENTS.md','.claude/rules/scopekit.md','.github/copilot-instructions.md','GEMINI.md'):
+            self.assertEqual((self.repo/p).read_text().count('<!-- scopekit:start -->'),1)
+        self.assertEqual(len(list((self.repo/'.scopekit/skills').glob('*/SKILL.md'))),27)
+        self.assertIn('current', self.cli('doctor'))
+        self.assertEqual(self.git('diff','--cached','--name-only'),'')
+        self.cli('uninstall')
+        self.assertFalse((self.repo/'AGENTS.md').exists())
+        self.assertFalse((self.repo/'.scopekit/CORE.md').exists())
+        self.assertIn('No locally owned',self.cli('uninstall'))
+
+    def test_global(self):
+        config=self.home/'.codex/AGENTS.md'
+        config.parent.mkdir()
+        config.write_bytes(b'Personal\r\n')
+        self.cli('install','--global','--agents','all','--profile','backend')
+        for name in ('.codex/AGENTS.md','.scopekit/CURSOR.md','.gemini/GEMINI.md',
+                     '.devin/global_rules.md','.copilot/copilot-instructions.md','.claude/rules/scopekit.md'):
+            self.assertIn('~/.scopekit', (self.home/name).read_text())
+        self.assertFalse((self.repo/'AGENTS.md').exists())
+        self.cli('verify','--global')
+        self.cli('uninstall','--global')
+        self.assertEqual(config.read_bytes(),b'Personal\r\n')
+
+    def test_preserve_edits_around_section(self):
+        guide=self.put('AGENTS.md','human rules')
+        self.put('.cursor/rules/other.mdc','keep')
+        self.cli('install','--profile','minimal','--agents','cursor')
+        guide.write_bytes(guide.read_bytes()+b'\nnew line')
+        self.cli('update','--profile','frontend')
+        self.cli('uninstall')
+        text=guide.read_text()
+        self.assertIn('human rules',text)
+        self.assertIn('new line',text)
+        self.assertNotIn('ScopeKit',text)
+        self.assertEqual((self.repo/'.cursor/rules/other.mdc').read_text(),'keep')
+
+    def test_conflict_before_writes(self):
+        item=self.put('.scopekit/skills/why/SKILL.md','unrelated')
+        self.cli('install','--agents','all',expect=1)
+        self.assertEqual(item.read_text(),'unrelated')
+        self.assertFalse((self.repo/'AGENTS.md').exists())
+
+    def test_corrupt_managed_content(self):
+        self.cli('install','--agents','generic')
+        guide=self.repo/'AGENTS.md'
+        guide.write_text(guide.read_text().replace('Select silently','Edited'))
+        for cmd in ('update','uninstall','verify','rollback'):
+            self.cli(cmd,expect=1)
+        self.assertIn('Edited',guide.read_text())
+        self.assertTrue((self.repo/'.scopekit/CORE.md').exists())
+
+    def test_profile_changes_and_rollback(self):
+        self.cli('install','--profile','minimal','--agents','claude','--native','claude')
+        self.assertTrue((self.repo/'.claude/skills/diagnose/SKILL.md').exists())
+        self.cli('update','--profile','custom','--skills','architect,designer','--native','agents')
+        self.assertTrue((self.repo/'.agents/skills/designer/SKILL.md').exists())
+        self.assertFalse((self.repo/'.claude/skills/diagnose/SKILL.md').exists())
+        self.assertFalse((self.repo/'.scopekit/skills/why/SKILL.md').exists())
+        self.assertEqual(json.loads(self.cli('route','design a homepage','--json'))['skills'],['designer'])
+        self.cli('rollback','--dry-run')
+        self.cli('rollback')
+        self.cli('verify')
+        self.assertTrue((self.repo/'.claude/skills/diagnose/SKILL.md').exists())
+        self.cli('uninstall')
+        self.cli('rollback')
+        self.cli('verify')
+
+    def test_invalid_profile_and_manifest(self):
+        self.cli('install','--profile','custom','--skills','../private',expect=1)
+        self.cli('install','--agents','unknown',expect=1)
+        self.cli('install','--agents','codex')
+        p=next(self.home.glob('.scopekit-state/*/owned.json'))
+        p.write_text('{bad')
+        self.cli('update',expect=1)
+        self.assertTrue((self.repo/'AGENTS.md').is_file())
+
+    def test_override(self):
+        self.put('AGENTS.override.md','priority')
+        self.cli('install','--agents','codex',expect=1)
+        self.assertFalse((self.repo/'.scopekit').exists())
+
+    @unittest.skipIf(os.name=='nt','Windows symlinks require specific privileges')
+    def test_untrusted_links(self):
+        (self.repo/'.scopekit').symlink_to(self.home)
+        self.cli('install',expect=1)
+        self.assertFalse((self.home/'CORE.md').exists())
+
+    def test_map_freshness(self):
+        self.frontend()
+        self.assertIn('Refreshed',self.cli('map','--write'))
+        self.assertIn('Reused',self.cli('map','--write'))
+        self.put('api/requirements.txt','Django\n')
+        self.assertIn('stale',self.cli('doctor'))
+        self.assertIn('Full-stack',self.cli('map','--write'))
+        self.put('web/package.json','bad json')
+        self.assertIn('Unreadable manifests',self.cli('map','--write'))
+        self.assertIn('current',self.cli('doctor'))
+        self.put('AGENTS.md','[missing](no-such-guide.md)')
+        self.assertIn('documentation links',self.cli('doctor'))
+
+    def test_ignored_even_when_tracked(self):
+        self.put('hidden.py','def HiddenMarker(): pass')
+        self.commit()
+        self.put('.gitignore','hidden.py\n')
+        self.assertIn('0 rows',self.cli('find','HiddenMarker'))
+        self.put('a.py','def a(): pass')
+        self.put('.scopeignore','a.py')
+        self.cli('outline','a.py',expect=1)
+
+    def test_import_and_test_paths(self):
+        self.backend()
+        self.put('api/tests/test_billing.py','')
+        self.assertIn('api/billing/models.py',self.cli('deps','api/billing/tasks.py'))
+        self.assertIn('test_billing.py',self.cli('tests','api/billing/models.py'))
+        self.put('web/app.ts',"import { x } from './client'")
+        self.put('web/client.ts','export const x = 1')
+        self.assertIn('web/client.ts',self.cli('deps','web/app.ts'))
+
+    def test_install_without_git(self):
+        dest=self.home/'new project'
+        dest.mkdir()
+        self.cli('install','--agents','generic','--target',dest)
+        self.assertTrue((dest/'AGENTS.md').exists())
+        self.cli('verify','--target',dest)
+        self.cli('map','--target',dest,expect=1)
+
+    def test_missing_git(self):
+        self.env['PATH']=str(self.home)
+        self.cli('map',expect=1)
+        self.cli('install','--no-map','--agents','generic')
+
+    def test_interactive(self):
+        p=subprocess.run([sys.executable,KIT/'kit.py','install','--interactive'],env=self.env,cwd=self.repo,
+                         input='minimal\ngeneric\ny\n',text=True,capture_output=True)
+        self.assertEqual(p.returncode,0,p.stderr)
+        self.assertIn('minimal',self.cli('verify'))
+
+
+    def test_legacy_global_preserved(self):
+        old=self.home/'.codex/AGENTS.md'
+        old.parent.mkdir()
+        content=b'<!-- ss-dev-guide:previous -->\noriginal'
+        old.write_bytes(content)
+        self.cli('install','--global','--agents','codex',expect=1)
+        self.assertEqual(old.read_bytes(),content)
+        self.assertFalse((self.home/'.scopekit').exists())
+
+    def test_existing_rule_without_trailing_newline(self):
+        rule=self.repo/'AGENTS.md'
+        rule.write_bytes(b'original \r\nleave alone')
+        self.cli('install','--agents','cursor')
+        self.cli('update','--profile','minimal')
+        self.cli('uninstall')
+        self.assertEqual(rule.read_bytes(),b'original \r\nleave alone')
+
+    def test_map_conflict_preflight(self):
+        self.backend()
+        self.cli('map','--write')
+        cache=next(self.home.glob('.scopekit-state/*/map.md'))
+        cache.write_text('User notes')
+        self.cli('install','--agents','codex',expect=1)
+        self.assertFalse((self.repo/'AGENTS.md').exists())
+        self.assertEqual(cache.read_text(),'User notes')
+        self.cli('map','--force','--write')
+        self.cli('install','--agents','codex')
+        self.cli('verify')
+
+    def test_personal_vs_project(self):
+        self.cli('install','--agents','codex','--global','--profile','minimal','--no-map')
+        output=self.cli('install','--agents','cursor','--profile','frontend')
+        self.assertIn('Personal ScopeKit',output)
+        self.assertIn('Both scopes',self.cli('doctor'))
+        self.assertIn('designer',json.loads(self.cli('route','design a portfolio','--json'))['skills'])
+        self.assertNotIn('designer',json.loads(self.cli('route','design a portfolio','--global','--json'))['skills'])
+
+if __name__=='__main__': unittest.main()

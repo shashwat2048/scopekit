@@ -1,0 +1,127 @@
+{
+  "profiles": {
+    "minimal": {
+      "bytes": 1744,
+      "words": 252,
+      "characters": 1738
+    },
+    "frontend": {
+      "bytes": 2222,
+      "words": 316,
+      "characters": 2204
+    },
+    "backend": {
+      "bytes": 2055,
+      "words": 293,
+      "characters": 2041
+    },
+    "fullstack": {
+      "bytes": 2264,
+      "words": 320,
+      "characters": 2246
+    }
+  },
+  "frontend_checks": {
+    "passed": 40,
+    "total": 40
+  },
+  "route_checks": {
+    "passed": 48,
+    "total": 48
+  },
+  "all_workflow_bodies": {
+    "bytes": 56119,
+    "words": 8543,
+    "characters": 56004
+  },
+  "scenarios": {
+    "api": {
+      "selected": [
+        "backend-systems"
+      ],
+      "core_plus_selection": {
+        "bytes": 4338,
+        "words": 615,
+        "characters": 4316
+      }
+    },
+    "race": {
+      "selected": [
+        "diagnose",
+        "backend-systems",
+        "tdd"
+      ],
+      "core_plus_selection": {
+        "bytes": 8611,
+        "words": 1265,
+        "characters": 8581
+      }
+    },
+    "mobile": {
+      "selected": [
+        "ss-frontend"
+      ],
+      "core_plus_selection": {
+        "bytes": 5746,
+        "words": 816,
+        "characters": 5723
+      }
+    },
+    "critique": {
+      "selected": [
+        "ui-review"
+      ],
+      "core_plus_selection": {
+        "bytes": 4859,
+        "words": 705,
+        "characters": 4837
+      }
+    },
+    "bug": {
+      "selected": [
+        "diagnose",
+        "tdd"
+      ],
+      "core_plus_selection": {
+        "bytes": 6537,
+        "words": 970,
+        "characters": 6511
+      }
+    },
+    "refactor": {
+      "selected": [
+        "maintenance"
+      ],
+      "core_plus_selection": {
+        "bytes": 3243,
+        "words": 453,
+        "characters": 3221
+      }
+    },
+    "onboard": {
+      "selected": [
+        "repo-map"
+      ],
+      "core_plus_selection": {
+        "bytes": 3501,
+        "words": 506,
+        "characters": 3479
+      }
+    }
+  },
+  "map_output": {
+    "bytes": 672,
+    "words": 104,
+    "characters": 664
+  },
+  "focused_find": {
+    "bytes": 65,
+    "words": 9,
+    "characters": 65
+  },
+  "app_source": {
+    "bytes": 757,
+    "words": 88,
+    "characters": 757
+  }
+}
