@@ -76,3 +76,5 @@ Use the original installation scope. Personal installations use `--global` and r
 [Seven setup prompts](prompts/SETUP.md) · [Client support](docs/COMPATIBILITY.md) · [CLI and profiles](docs/USAGE.md) · [Frontend](FRONTEND.md) · [Backend](docs/BACKEND.md) · [Verification](VERIFICATION.md)
 
 [MIT license](LICENSE) · [Credits including eight adapted pstack workflows](NOTICE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+![ScopeKit wordmark with a cartoon kitten looking through a purple telescope, captioned 27 workflows for AI coding agents](ScopeKit-Kitten.png)
