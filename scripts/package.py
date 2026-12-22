@@ -9,8 +9,13 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 from check import ROOT, VERSION, check, release_path, REQUIRED
 
+PNG_SIGNATURE=b"\x89PNG\r\n\x1a\n"
+
 def git(*args):
     return subprocess.check_output(["git",*args],cwd=ROOT)
+
+def is_supported_binary(name,body):
+    return name=="ScopeKit-Kitten.png" and body.startswith(PNG_SIGNATURE)
 
 def build():
     check()
@@ -37,7 +42,7 @@ def build():
     with zipfile.ZipFile(target,"w") as z:
         for name,oid in sorted(names.items()):
             body=git("cat-file","blob",oid)
-            if not body or b"\0" in body:
+            if not body or (b"\0" in body and not is_supported_binary(name,body)):
                 sys.exit("Review empty or binary entry "+name)
             info=zipfile.ZipInfo("scopekit/"+name, date_time=(2026,1,1,0,0,0))
             info.create_system=3
