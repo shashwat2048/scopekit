@@ -180,11 +180,23 @@ def scan(root):
     return report
 
 
+def linked(path):
+    # Windows junctions are not reported by is_symlink().
+    info = path.lstat()
+    return stat.S_ISLNK(info.st_mode) or getattr(info, 'st_reparse_tag', 0) in (0xA0000003, 0xA000000C)
+
+
+def direct_root(target):
+    path = target.absolute()
+    root = path.resolve(strict=True)
+    # Windows short names such as RUNNER~1 resolve to another spelling without being links.
+    if root != path and ('..' in path.parts or any(linked(p) for p in (path, *path.parents))):
+        raise ValueError
+    return root
+
+
 def audit(target):
     try:
-        root = target.absolute()
-        if root.resolve(strict=True) != root:
-            raise ValueError
-        return scan(root)
+        return scan(direct_root(target))
     except (ValueError, OSError, RuntimeError, subprocess.SubprocessError):
         raise ValueError('Instruction audit requires a direct project Git root, working Git and safe ignore files.') from None

@@ -6,8 +6,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 KIT = Path(__file__).resolve().parents[1] / "kit.py"
+sys.path.insert(0, str(KIT.parent))
+from engine import instructions
 RULE = "Always run every test twice before answering.\n"
 
 
@@ -136,6 +139,22 @@ class Instructions(unittest.TestCase):
         self.assertTrue(data['truncated'])
         (self.root/'.scopeignore').symlink_to(source)
         self.run_cli('--instructions',fail=True)
+
+    def test_path_alias_is_not_a_link(self):
+        # Windows can spell one folder two ways, for example RUNNER~1 and runneradmin.
+        alias = self.root.parent/'DEMOAP~1'
+        alias.mkdir()
+        with mock.patch.object(Path, 'resolve', return_value=self.root):
+            self.assertEqual(instructions.direct_root(alias), self.root)
+
+    def test_linked_target_refused(self):
+        self.run_cli('--instructions','--target',str(self.home/'..'/self.root.name),fail=True)
+        link = self.root.parent/'link'
+        try:
+            link.symlink_to(self.root.parent, target_is_directory=True)
+        except OSError:
+            self.skipTest('symlinks unavailable')
+        self.run_cli('--instructions','--target',str(link/self.root.name),fail=True)
 
     def test_ignored_parent_and_malformed_filters(self):
         self.put('.cursor/rules/test.md')
