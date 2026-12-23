@@ -1,0 +1,250 @@
+[
+ {
+  "skills": [],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "diagnose",
+   "tdd"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "diagnose",
+   "backend-systems",
+   "tdd"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "backend-systems"
+  ],
+  "read_only": false,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "diagnose",
+   "backend-systems",
+   "tdd"
+  ],
+  "read_only": false,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "ss-fullstack",
+   "backend-systems"
+  ],
+  "read_only": false,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "ss-review",
+   "backend-systems"
+  ],
+  "read_only": true,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "how"
+  ],
+  "read_only": true,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "how"
+  ],
+  "read_only": true,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "ss-frontend"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "ss-frontend"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "maintenance"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "maintenance"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "delivery",
+   "backend-systems"
+  ],
+  "read_only": true,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "ss-frontend"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "ss-fullstack"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "why"
+  ],
+  "read_only": true,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "backend-systems"
+  ],
+  "read_only": false,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "verification",
+   "backend-systems"
+  ],
+  "read_only": false,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "maintenance",
+   "backend-systems"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [],
+  "read_only": true,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "backend-systems"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "how"
+  ],
+  "read_only": true,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "ss-frontend"
+  ],
+  "read_only": true,
+  "risk": "normal"
+ },
+ {
+  "skills": [],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [],
+  "read_only": true,
+  "risk": "normal"
+ },
+ {
+  "skills": [],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "ss-frontend",
+   "security-review"
+  ],
+  "read_only": true,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "diagnose",
+   "backend-systems"
+  ],
+  "read_only": true,
+  "risk": "high"
+ },
+ {
+  "skills": [],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "backend-systems"
+  ],
+  "read_only": false,
+  "risk": "high"
+ },
+ {
+  "skills": [
+   "docs"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "visualize"
+  ],
+  "read_only": false,
+  "risk": "normal"
+ },
+ {
+  "skills": [
+   "diagnose"
+  ],
+  "read_only": true,
+  "risk": "normal"
+ },
+ {
+  "skills": [],
+  "read_only": false,
+  "risk": "normal"
+ }
+]

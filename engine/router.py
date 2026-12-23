@@ -53,16 +53,30 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     t = t.replace("websitecontent", "website content")
     t, hints = references(t)
     recipes,visual_tools,figma,visual = signals(t)
-    sensitive = has(r"permissions?|passwords?|secrets?|security|authentication|auth|authorization|oauth|tenant|access control|roles?|login|csrf|session (?:cookie|token|fixation|store)|privacy|token leak")
+    account_loss = has(r"(?:delete|remove|erase) (?:(?:my|your|their|an|the|user) )?accounts?"
+                       r"(?! (?:icon|button|link|label|page|menu|tab|settings|section))|account deletion")
+    account_loss = account_loss or has(
+        r"(?:add|create|implement|wire up|enable) (?:a |the )?(?:delete|erase) account (?:button|link|action)")
+    access = has(r"(?:admin|staff|ownership|permission|access|role) checks?|bypass (?:the )?(?:admin|staff|auth|access|permissions?)")
+    sensitive = account_loss or access or has(r"permissions?|passwords?|secrets?|security|authentication|auth|authorization|oauth|tenant|access control|roles?|login|csrf|session (?:cookie|token|fixation|store)|privacy|token leak")
     # Disambiguate media attribution without hiding a separate wallet or payment signal.
     finance_text = re.sub(r"\b(?:movie|film|closing|opening|(?<!-)end) credits\b", " ", t)
     money = has(MONEY, finance_text) or bool(re.search(r"(?:^|[/ ._-])(?:"+MONEY+r")(?=[/ ._-]|$)", f))
-    data = money or has(REPLAY) or has(r"concurren\w*|race(?:s| condition)?|charge\w*|webhooks?|duplicate (?:event|order|write|job)s?|deadlocks?|migration\w*|schema|backfill|transaction\w*|data loss|oversell\w*")
-    destructive = has(r"destructive|drop table|delete (?:all|data)|production|deploy\w*|rollout|rollback")
+    money = money or has(r"(?:discount|promo|coupon) codes?")
+    # A separate presentation change must not mask a schema change in the same request.
+    columns = any(
+        has(r"(?:add|drop|rename|alter|remove) (?:\w+ ){0,3}columns?", clause)
+        and (has(r"sql|database|schema|alter table|drop column", clause)
+             or (has(r"table", clause) and not has(r"ui|css|html|dashboard|screen|grid|layout|component|page", clause)))
+        for clause in re.split(r"[,;]|\b(?:and|then)\b", t)
+    )
+    data = money or account_loss or columns or has(REPLAY) or has(r"concurren\w*|race(?:s| condition)?|charge\w*|webhooks?|duplicate (?:event|order|write|job)s?|deadlocks?|migration\w*|schema|backfill|transaction\w*|data loss|oversell\w*")
+    destructive = account_loss or has(r"destructive|drop table|delete (?:all|data)|production|deploy\w*|rollout|rollback")
     pathrisk = bool(re.search(r"(?:^|[/ ._-])(migrations?|billing|payments?|auth|permissions|secrets|ledger|security)(?:[/ ._-]|$)", f))
     high = data or sensitive or destructive or pathrisk
     ui = visual or has(r"css|html|ui|ux|style|button\w*|forms?|screen\w*|client|browser|navbar|pages?|layout|website|site|frontend|front.end|react|tailwind|next\.?js|components?|responsive|dashboard|mobile|navigation|accessibility|a11y|seo|og image|favicon|focus ring|modal|interface|typography|landing page|visual|animation\w*|motion|kiosk") or bool(re.search(r"\.(?:tsx|jsx|css|vue|svelte|html)(?: |$)|(?:^|[ /])(?:ui|web|frontend|components)/",f))
     be = has(r"back.end|backend|apis?|server|rest endpoint|endpoints?|graphql|django|database|data model|worker\w*|queues?|postgres\w*|celery|redis|cache|sql|serializer\w*|grpc|microservice\w*|cloud function|webhook\w*|kafka|orm|n\+1|rate limit\w*") or bool(re.search(r"(?:^|[ /])(?:api|server|backend|models|views|workers|migrations|serializers|tasks)(?:/|\.)",f))
+    be = be or columns or account_loss
     if ((be or data or pathrisk) and not ui) or has(r"logs?|stack trace"):
         hints = []
     ui = ui or bool(hints)
@@ -70,7 +84,18 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     context = "ss-fullstack" if both else "ss-frontend" if ui else "backend-systems" if be or data or pathrisk else None
     review = has(r"review|audit|critique|check (?:the )?diff|look for gaps|inspect (?:this |the )?(?:diff|pr)|roast|assess")
     followup = bool(FOLLOWUP.search(t.removeprefix("please ")))
+    # A conjunction inside a question may describe a second action, not an edit request.
+    access_question = access and has(r"^(?:can|could|may|is|are|does|would)(?! you )")
+    single_question = t.endswith("?") and "?" not in t[:-1]
+    if (access_question or has(r"^should (?:i|we)")) and (
+            single_question or ("?" not in t and not has(r"then|please"))):
+        followup = False
+    if access_question and not followup:
+        review = True
     inquiry = has(r"^(?:please )?(?:explain|(?:just )?tell me what|what (?:does|is)|why|how (?:does|is)|check (?:if|whether)|can (?:this|these|two)|find (?:out|whether|the cause))")
+    inquiry = inquiry or access_question or has(
+        r"should (?:i|we)|draw me (?:a |the )?diagram|"
+        r"help me break (?:it|this|that) down|tell me what.s confusing")
     lookup = has(r"^(?:please )?(?:find|locate|show me|(?:create a )?"+PROJECT_MAP+r"|"
                  r"(?:show|list) (?:the |all |existing |my |our )*(?:tests?|specs?|files?|functions?|modules?)|"
                  r"point me to|where (?:is|are|do|does|can)|which (?:file|test|spec|module|function|class)s?)")
@@ -94,6 +119,7 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         repair = has(r"^(?:fix|implement|repair|resolve|patch)")
     repair = not readonly and (followup or repair)
     bug = has(r"race conditions?|debug\w*|crash\w*|root cause|diagnos\w*|investigat\w*|broken|flak\w*|wrong|regression|fails?|failing|bug|exception|error|incorrect|freezes?|double[ -]charg\w*|(?:repeated|duplicate) (?:payment|charge|debit|write|message|event|order|job)s?|twice|sometimes|intermittent\w*|doesn.t work|not working|404|500")
+    bug = bug or has(r"oom|out of memory|does nothing|find the cause")
     if ui and not has(r"investigate|debug|crash\w*|fix|fail\w*|broken|regression|exception|incorrect|wrong|bug|not working|error when|diagnose"):
         # Error, 404 and 500 are also valid names for states the user wants to build.
         if has(r"(?:error|404|500)(?: and (?:empty|loading))? (?:states?|messages?|screens?|pages?|views?|banners?|boundaries|boundary)|(?:404|500) design"):
@@ -101,12 +127,14 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     if has(r"prevent|avoid|protect against") and not has(r"debug|fix|reproduce|investigate"):
         bug = False
     perf = has(r"slow\w*|latency|memory leak|profiling|profile (?:the |a )?(?:performance|runtime|latency|rendering|cpu|server|app|query|queries|build|code|memory)|speed up|benchmark\w*|perf(?:ormance)?|throughput|optim[izs]\w*|n\+1|jank|fps|lcp|inp|cls")
+    perf = perf or has(r"make .{1,48} faster|(?:load|run|render|respond) faster")
     tiny = has(r"typos?|spelling|misspell\w*|punctuation|whitespace|wording|one.line copy|change (?:the )?(?:color|label|text)|adjust (?:the )?(?:padding|margin)|fix (?:the )?alignment")
-    plan = has(r"plan|clarify|break down|decompose|requirements?|scope this")
-    architecture = has(r"architect\w*|system design|trade.offs?|design (?:an? |the )?(?:api|system|database|service|schema|distributed|backend)|compare (?:two )?(?:backend |api |system |database )*designs|module boundaries|adr")
+    plan = has(r"plan|clarify|break (?:(?:it|this|that) )?down|decompose|requirements?|scope this")
+    architecture_question = has(r"should (?:i|we) (?:split|merge|extract|separate|combine)") and has(r"monolith|services?|microservices?|modules?|packages?")
+    architecture = architecture_question or has(r"architect\w*|system design|trade.offs?|design (?:an? |the )?(?:api|system|database|service|schema|distributed|backend)|compare (?:two )?(?:backend |api |system |database )*designs|module boundaries|adr")
     art = has(r"redesign|design|landing page|portfolio|brand|homepage|website|art direction|visual identity|design system|typography")
-    ui_critique = has(r"ai slop|generic (?:ui|design)|unslop|critique|visual review|accessibility|a11y|contrast|polish|visual audit")
-    motion = has(r"animations?|animat\w*|transitions?|parallax|cinematic|gsap|scroll scene|motion|frame rate|fps|reduced.motion")
+    ui_critique = has(r"ai slop|generic (?:ui|design)|unslop|critique|visual review|accessibility|a11y|contrast|polish|visual audit|what.s confusing")
+    motion = has(r"animations?|animat\w*|transitions?|fade[ -]?(?:in|out)|parallax|cinematic|gsap|scroll scene|motion|frame rate|fps|reduced.motion")
     ship = has(r"release|deploy\w*|rollout|rollback|go.live|production.read\w*|ship|pre.commit|pull request|prepare (?:a |the )?pr|merge.ready|launch readiness")
     if ui and has(r"(?:deployment|release|deploy) (?:diagram|illustration|button|pipeline|screen|page|history|icon|view|badge)") and not has(r"deploy to|rollout|readiness|go.live"):
         ship=False
@@ -117,7 +145,9 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     docs = has(r"readme|handoff|hand.off|changelog|documentation|write (?:the )?docs|document (?:the |this )?\w+")
     explicit_read = has(r"explain|teach|walk me through|why|how (?:does|can|do|should|would|could)|investigate|diagnose|what causes|what changed|trace|analyze|analyse|summari[zs]e")
     simple_answer = re.fullmatch(r"^(?:please )?(?:explain (?:what )?|(?:just )?tell me what |what does )(?:this |the )(?:function|helper|method|line|snippet)(?: (?:does|do|returns?|means?))?[?.!]*", t)
-    local = has(r"rename (?:a |the |this )?local (?:variable|var|identifier)")
+    local = has(r"rename (?:a |the |this )?local (?:variable|var|identifier)") or re.fullmatch(
+        r"(?:please )?(?:bump (?:the )?version to v?\d+(?:\.\d+){1,2}|"
+        r"rename (?:the )?variable \w+ to \w+ in [\w./-]+\.\w+)[.!]?", t)
     copy = has(r"one[ -]word (?:copy|text|label)|(?:change|fix|replace) (?:a |the )?(?:single |one )word")
     if not manual and mode in (None, "quick", "investigation"):
         if lookup:
@@ -156,6 +186,8 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     elif (has(r"onboard\w*") and (not ui or has(r"onboard me|to (?:the |this )?(?:repo|repository|codebase)"))) or (
             not followup and has(PROJECT_MAP+r"|repo.?map|unfamiliar (?:project|repo(?:sitory)?)|where do i start")):
         m, main = choose("investigation","repo-map","project orientation")
+    elif has(r"^(?:please )?write up") and not review:
+        m, main = choose("standard","docs","technical writing")
     elif ship and not (bug or has(r"deploy button|release notes")):
         m, main = choose("readiness","delivery","release evidence")
     elif compare_tools and not review:
@@ -194,7 +226,7 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         m, main = choose("standard","unslop","prose editing")
     elif docs:
         m, main = choose("standard","docs","technical writing")
-    elif has(r"refactor\w*|rename|restructure|dependenc\w*|upgrade|bump|replace package|deduplicate code"):
+    elif has(r"refactor\w*|rename|restructure|dependenc\w*|upgrade|bump|replace package|deduplicate code|dead code|split .{1,60} into (?:\w+ )?modules"):
         m, main = choose("standard","maintenance","preserve behavior")
     elif has(r"tests?|coverage|verification strategy"):
         m, main = choose("standard","verification","test design")

@@ -19,7 +19,7 @@ Use the map to show me one real entry point, a related test if one exists,
 and how to run it. Don’t edit app code, change global settings, commit or push.
 ```
 
-Check the reviewed checkout with `python3 -I ~/scopekit/kit.py --version`. These instructions cover 1.3.0. A clone follows the default branch, so check the Git revision too when comparing routing behavior.
+Check the reviewed checkout with `python3 -I ~/scopekit/kit.py --version`. These instructions cover 1.3.1. A clone follows the default branch, so check the Git revision too when comparing routing behavior.
 
 The full setup adds `.scopekit/`, a managed section in `AGENTS.md` and a Claude rule. The private map and backups stay in your home directory. Review the diff before sharing it with your team.
 
@@ -34,7 +34,9 @@ On the [practice project](docs/USAGE.md#practice-on-a-disposable-project), the s
 
 **Already set up?** [Update an installation](#install-or-upgrade) · [Use across repos](prompts/SETUP.md#3-personal-setup-across-repositories) · [Try a disposable project](docs/USAGE.md#practice-on-a-disposable-project)
 
-**New in 1.3.0** · Routine edits and simple questions can skip the router, map and workflows. For a read-only check of possible duplication, overrides and repeated checks in project rules, run `python3 -I ~/scopekit/kit.py doctor --instructions`. See [coverage and limits](docs/USAGE.md#inspect-project-instructions).
+**New in 1.3.1** · The optional router recognises more access reviews, schema changes and troubleshooting questions. A simple version bump or a variable rename in one file can skip workflows. See the [benchmark results](benchmarks/agent_ab/results/final.md) for measured trade-offs.
+
+Routine edits and simple questions can skip the router, map and workflows. For a read-only check of possible duplication, overrides and repeated checks in project rules, run `python3 -I ~/scopekit/kit.py doctor --instructions`. See [coverage and limits](docs/USAGE.md#inspect-project-instructions).
 
 ## Try it on a real task
 
@@ -57,7 +59,7 @@ The CLI runs locally. It makes no model calls and installs no application depend
 
 ## Install or upgrade
 
-**Upgrading a project with a local receipt?** Point `SK` at a reviewed 1.3.0 checkout. In the application root, preview the update and inspect the paths before applying it. Omit agent, profile, skill and native flags to keep all saved choices. Keep the previous CLI for rollback verification.
+**Upgrading a project with a local receipt?** Point `SK` at a reviewed 1.3.1 checkout. In the application root, preview the update and inspect the paths before applying it. Omit agent, profile, skill and native flags to keep all saved choices. Keep the previous CLI for rollback verification.
 
 ```sh
 SK="$HOME/scopekit/kit.py"

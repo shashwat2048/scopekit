@@ -8,4 +8,10 @@ dist/
 *.zip
 .scopekit-state/
 benchmark-private/
+.claude/settings.local.json
+benchmarks/agent_ab/ab.py
+benchmarks/agent_ab/raw/
+benchmarks/agent_ab/runs/
+benchmarks/agent_ab/results/report.md
+benchmarks/agent_ab/results/runs.jsonl
 docs/RELEASE.md

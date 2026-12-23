@@ -14,12 +14,21 @@ from engine.install import render
 IGNORE={'.git','dist','.venv','__pycache__','benchmark-private','.scopekit-state','node_modules'}
 REQUIRED="""README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md NOTICE.md AGENTS.md
 SOURCE PSTACK-LICENSE.txt engine/instructions.py benchmarks/adaptive.json kit.py web_audit.py VERIFICATION.md prompts/SETUP.md
-.github/workflows/ci.yml docs/COMPATIBILITY.md benchmarks/offline.json""".split()
+.github/workflows/ci.yml docs/COMPATIBILITY.md benchmarks/offline.json
+benchmarks/agent_ab/finalize.py benchmarks/agent_ab/results/attempts.jsonl
+benchmarks/agent_ab/results/final.md benchmarks/agent_ab/results/measurements.md""".split()
 def need(condition,reason):
     if not condition: raise ValueError(reason)
 
 def release_path(name):
     p=Path(name)
+    if ".claude" in p.parts or p.as_posix() == "benchmarks/agent_ab/ab.py":
+        return False
+    if p.is_relative_to("benchmarks/agent_ab"):
+        if set(p.parts) & {"raw", "runs"}:
+            return False
+        if "results" in p.parts and p.name not in {"attempts.jsonl", "baseline-routes.json", "final.md", "measurements.md"}:
+            return False
     return not (p.is_absolute() or ".." in p.parts or set(p.parts)&IGNORE or
                 any(part.startswith(".env") for part in p.parts) or
                 p.suffix.lower() in {".pyc",".log",".zip",".key",".pem",".sqlite",".csv",".p12",".pfx",".db"})
@@ -31,6 +40,9 @@ def anchors(text):
 def check():
     for name in REQUIRED:
         need((ROOT/name).is_file() and (ROOT/name).stat().st_size,name+" missing")
+    for file, marker in (("README.md", f"These instructions cover {VERSION}."),
+                         ("CHANGELOG.md", f"## {VERSION} ")):
+        need(marker in (ROOT/file).read_text(encoding="utf8"), f"{file} missing version {VERSION}")
     names = {x.parent.name for x in (ROOT/"skills").glob("*/SKILL.md")}
     need(names==set(CARDS)==PROFILES["fullstack"],"Registry mismatch")
     groups = [item for _,items in GROUPS for item in items.split()]

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 · routing and benchmark verification
+
+- Keep simple version bumps and single-file variable renames lightweight. Preserve the distinction between advice, investigation and requested changes.
+- Recognise access-check questions, account deletion, discount codes and database column changes. Improve diagnosis, maintenance, performance, planning and motion suggestions.
+- Include the [Orderdesk pilot](benchmarks/agent_ab/results/final.md), sanitized measurements, grading fixtures and an offline report check. The earlier sessions showed the same core outcomes on 77 matched stock and standard-install pairs.
+- Keep private experiment data, paid session tooling and local application settings out of release archives. The 27 workflows, guide, profile choices and installer format are unchanged.
+
 ## 1.3.0 · optional workflows and instruction checks
 
 - Made specialist selection optional in every adapter. The guide is 83 words and the on-demand index lists installed workflows only. All 27 names, profiles and native options remain available.

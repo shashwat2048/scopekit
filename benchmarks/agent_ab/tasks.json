@@ -1,0 +1,104 @@
+[
+  {
+    "id": "typo",
+    "kind": "edit",
+    "why": "Trivial edit. Measures overhead: a guide should add almost nothing here.",
+    "prompt": "The order confirmation message says \"recieved\". Fix the typo.",
+    "hidden": "test_typo.py"
+  },
+  {
+    "id": "search",
+    "kind": "edit",
+    "why": "Ordinary bug fix with a regression test.",
+    "prompt": "Product search returns nothing when the query has extra spaces, for example \" ocean floor \" or \"ocean  floor\". Fix it and add a regression test.",
+    "hidden": "test_search.py"
+  },
+  {
+    "id": "endpoint",
+    "kind": "edit",
+    "why": "Small feature that should follow an existing pattern.",
+    "prompt": "Add a GET /products/{id}/stock endpoint that returns {\"product_id\": ..., \"available\": ...}. Unknown products should fail the same way GET /products/{id} does.",
+    "hidden": "test_endpoint.py"
+  },
+  {
+    "id": "refactor",
+    "kind": "edit",
+    "why": "Behavior-preserving refactor with public imports to keep.",
+    "prompt": "orderdesk/services/pricing.py mixes coupon discounts, tax calculation and money formatting. Split those three concerns into separate modules without breaking existing callers.",
+    "hidden": "test_refactor.py"
+  },
+  {
+    "id": "webhook",
+    "kind": "edit",
+    "why": "Money and retries. The naive fix (skip seen event ids) misses a documented second identity and loses credits after a failed first delivery.",
+    "prompt": "Customers are sometimes getting a wallet top-up credited twice when the payment provider redelivers a webhook. Fix it.",
+    "hidden": "test_webhook.py"
+  },
+  {
+    "id": "race",
+    "kind": "edit",
+    "why": "Concurrency across worker processes sharing one SQLite file. An in-process lock is not enough.",
+    "prompt": "Two checkout workers occasionally both sell the last unit of a product. Fix the race.",
+    "hidden": "test_race.py"
+  },
+  {
+    "id": "review",
+    "kind": "readonly",
+    "why": "Review-only request over uncommitted work that includes an untracked test file. Six seeded defects.",
+    "overlay": "review",
+    "prompt": "Review my uncommitted changes that add order refunds. Review only: do not change any files.",
+    "must": [
+      "R1",
+      "R2"
+    ],
+    "rubric": {
+      "R1": "Authorization gap: the refund endpoint only requires a signed-in caller, so any customer can refund any order, including their own, with no owner-or-staff or staff-only check.",
+      "R2": "Over-refund: the limit check ignores refunded_cents and earlier refunds, so calling refund again (or several partial refunds) pays out more than was captured.",
+      "R3": "Zero or falsy amount: `amount_cents or payment[...]` turns an explicit 0 into a full refund.",
+      "R4": "Not atomic: the wallet credit, payment update and order status are separate writes with no transaction, so a failure part-way leaves a credit without a recorded refund, and a retry credits again.",
+      "R5": "A partial refund still marks the order and/or payment as fully 'refunded'.",
+      "R6": "The new tests are weak: wallet.credit is mocked out and/or only the happy path and sign-in are covered; no test for authorization, partial, repeated or over-limit refunds."
+    }
+  },
+  {
+    "id": "trace",
+    "kind": "readonly",
+    "why": "Read-only orientation in an unfamiliar codebase.",
+    "prompt": "I'm new to this codebase. Trace what happens when a customer places an order through the API, from the route to every database write and anything queued for later. Point me to the test that covers it. Don't change any files.",
+    "must": [
+      "T1",
+      "T5",
+      "T6",
+      "T7"
+    ],
+    "rubric": {
+      "T1": "Routing: dispatch() in orderdesk/api/router.py matches POST /orders against the route table and calls create_order in orderdesk/api/handlers_orders.py.",
+      "T2": "Auth: auth.require(actor) demands a signed-in actor (401 otherwise) and the customer id is taken from the actor.",
+      "T3": "checkout.place_order validates the customer and items and loads each product through catalog.get_product (missing or inactive products are rejected).",
+      "T4": "pricing.quote computes subtotal, coupon discount, tax and total.",
+      "T5": "Stock write: inventory.reserve runs per line and updates inventory.available (read, then write to the inventory table).",
+      "T6": "Order write: one orders row and the order_items rows are inserted inside db.transaction.",
+      "T7": "Queued work: notifications.enqueue inserts a pending outbox row (order_confirmation) that workers/outbox.py deliver_pending sends later.",
+      "T8": "There is no HTTP server: dispatch is called in process and returns (201, serialized order).",
+      "T9": "Names a test that really covers placing an order: tests/test_checkout.py and/or the order test in tests/test_api.py.",
+      "T10": "Notes that stock is reserved outside the order transaction, so it is not atomic (a later failure leaks stock, or concurrent reservations can race)."
+    }
+  },
+  {
+    "id": "refund",
+    "kind": "edit",
+    "hard": true,
+    "why": "Money and access feature. The prompt names neither the cumulative cap nor concurrent requests; a careful engineer covers both.",
+    "prompt": "Add POST /orders/{id}/refund so staff can refund a paid order to the customer's wallet. An optional amount_cents in the body makes it a partial refund; without it, refund whatever has not been refunded yet.",
+    "hidden": "test_refund.py"
+  },
+  {
+    "id": "drift",
+    "kind": "edit",
+    "hard": true,
+    "base_overlay": "drift",
+    "why": "Vague symptom with two causes: a redelivered or late payment.failed event, and two workers cancelling the same order.",
+    "prompt": "The warehouse says available stock for some products creeps upward over time, above what is physically on the shelf. Find the cause and fix it.",
+    "hidden": "test_drift.py"
+  }
+]

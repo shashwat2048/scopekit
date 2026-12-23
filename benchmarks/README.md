@@ -1,12 +1,14 @@
 # Measure the trade-off
 
-The offline report measures text and checks deterministic behavior. Measuring task success, elapsed time and provider usage requires separate matched sessions. No agent sessions were used for the comparisons below.
+The [Orderdesk pilot](agent_ab/results/final.md) compared existing Claude Code sessions against stock. The standard installation tied on all 77 matched core verdicts, with higher estimated cost on each model. The [measurement tables](agent_ab/results/measurements.md) include incomplete arms and a separate routing evaluation. Reproduce them with `python3 -I benchmarks/agent_ab/finalize.py --check`.
+
+The offline results below measure text and deterministic behavior without model calls.
 
 ## Offline results
 
 Run `python3 -I benchmarks/run.py` from the trusted toolkit root with Git and Python 3.10+. The runner builds a disposable practice project. CI adds `--check` to compare the parsed report with [offline.json](offline.json). The default run uses no network or extra packages. For token counts, `--tokens` uses optional tiktoken with o200k_base and may download vocabulary on a cache miss.
 
-Every 1.3 project guide is **598 UTF-8 bytes, 83 words and 118 tokens**. The personal path adds four bytes with unchanged word and token counts. Both scopes share the 800-byte and 100-word limits. The table compares the 1.2.0 project guide alone with the optional profile-specific lookup in 1.3.0.
+Every 1.3 project guide is **598 UTF-8 bytes, 83 words and 118 tokens**. The personal path adds four bytes with unchanged word and token counts. Both scopes share the 800-byte and 100-word limits. The table compares the 1.2.0 project guide alone with the optional profile-specific lookup in 1.3.1.
 
 | Profile | 1.2 guide bytes | 1.2 words | 1.2 tokens | 1.3 index bytes | 1.3 guide + index bytes | 1.3 guide + index tokens |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -40,7 +42,7 @@ These examples concatenate the project core, selected workflow files including m
 
 The [48 general](routes.json), [40 frontend](frontend.json), [23 resource](resources.json) and [16 adaptive](adaptive.json) cases all matched. The last group checks the task, file hints, ordered skills, risk, read-only intent and guide keys. These are authored examples with known answers. They do not estimate performance on new prompts. The practice map was 672 bytes and the focused symbol lookup was 65 bytes. For a known file it can be cheaper to skip both.
 
-## Matched agent runs
+## Separate seven-task protocol
 
 The [seven exercises](scenarios.json) provide tasks and evaluation criteria. Compare adding an endpoint function, fixing competing writers, a responsive component, UI critique with edits, search debugging, a refactor and project onboarding.
 
@@ -53,7 +55,7 @@ python3 -I benchmarks/lab.py "$LAB/previous"
 python3 -I benchmarks/lab.py "$LAB/candidate"
 ```
 
-Use three conditions per host and model. Leave stock unchanged. In separate temporary homes install a reviewed 1.2.0 release in previous and 1.3.0 in candidate with identical choices. Keep user rules identical. Separate stock versus candidate and previous versus candidate CSVs, with the comparison label identical within each pair. Both comparisons use candidate as `scopekit`. Record any reused observation once in the raw data. Never pool comparisons. Run hosted trials only with permission.
+Use three conditions per host and model. Leave stock unchanged. In separate temporary homes install a reviewed 1.2.0 release in previous and 1.3.1 in candidate with identical choices. Keep user rules identical. Separate stock versus candidate and previous versus candidate CSVs, with the comparison label identical within each pair. Both comparisons use candidate as `scopekit`. Record any reused observation once in the raw data. Never pool comparisons. Run hosted trials only with permission.
 
 1. Use fresh directories for every task and replicate. Ensure no parent, personal or cached agent rules leak into the control. Run in isolated client profiles with the same tool permissions. Prefer randomized arm order and multiple pairs.
 2. Record the date, client build, loaded instructions and cache state. Hold resolved model version, reasoning setting, user prompt, application files, runtime, tool budget, deadline and access constant. Use the identical application snapshot ID in both rows. Keep installation overhead as a separately reported setup measurement. Include map overhead when measuring cold onboarding.
@@ -63,4 +65,4 @@ Use three conditions per host and model. Leave stock unchanged. In separate temp
 
 Count reads from tool logs using normalized file paths. Repeat reads are reads after the first of the same unchanged content. Count tool invocations including failed calls. Time to locate ends when the responsible file and symbol are first identified. Total time includes verification. Use provider usage data and the actual billing schedule for cached and uncached input, output and additional charges. Avoid counting cached input twice. Record currency and date in conditions. Store aggregate observations locally. Never include raw prompts, credentials or source code in a public report.
 
-No paid model comparisons, productivity multipliers or monetary savings are claimed.
+The Orderdesk pilot used a different task set. The seven-task protocol has no recorded model comparisons here.

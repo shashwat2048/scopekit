@@ -113,7 +113,7 @@ Managed sections start with `<!-- scopekit:start -->` and end with `<!-- scopeki
 The receipt lives in `~/.scopekit-state/<project-path-hash>/owned.json` or `~/.scopekit-state/global/owned.json`. Private `undo-*` directories hold numbered originals and a record. Cache files are `map.json` and `map.md`. They can contain sensitive names or instruction text. Do not commit or share this folder.
 
 ```sh
-# Keep the original selection when moving from 1.2.0 to 1.3.0.
+# Keep the original selection when moving from 1.2.0 or 1.3.0 to 1.3.1.
 python3 -I "$SK" update --dry-run
 python3 -I "$SK" update
 python3 -I "$SK" verify
