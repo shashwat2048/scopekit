@@ -141,7 +141,9 @@ EAGER = re.compile(r'\b(?:always (?:read|load|consult)|for (?:all|every|nontrivi
 def scan(root):
     if (root == Path.home().resolve() or not safe(root, '.git').is_dir() or
             any(k in os.environ for k in ('GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR')) or
-            Path(os.fsdecode(git(root, 'rev-parse', '--show-toplevel').rstrip(b'\n'))).resolve() != root):
+            not os.path.samefile(
+                os.fsdecode(git(root, 'rev-parse', '--show-toplevel').rstrip(b'\r\n')), root
+            )):
         raise ValueError
     report = dict(schema=1, findings=[], files_checked=0, truncated=False)
     seen = {}
