@@ -154,6 +154,19 @@ class KitTests(unittest.TestCase):
         self.assertIn('backend-systems',self.cli('skills','backend-systems'))
         self.assertEqual(before,snapshot())
 
+    def test_changes_keeps_index_with_stale_timestamps(self):
+        self.put('same.py','def same(): pass\n')
+        self.put('edited.py','def edited(): pass\n')
+        self.commit()
+        os.utime(self.repo/'same.py',(1_000_000_000,1_000_000_000))
+        self.put('edited.py','def edited(): return 1\n')
+        index=self.repo/'.git/index'
+        before=index.read_bytes()
+        result=self.cli('changes')
+        self.assertIn('edited.py',result)
+        self.assertNotIn('same.py',result)
+        self.assertEqual(before,index.read_bytes())
+
     def test_literal_scope_and_ignored_paths(self):
         self.put('pkg[1]/a.py','def selected(): pass\n')
         self.put('pkg1/a.py','def selected(): pass\n')

@@ -9,8 +9,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 import warnings
 
@@ -36,8 +38,9 @@ def enter(folder):
     warnings.filterwarnings('ignore', category=SyntaxWarning)
     return True
 
-def git(*args, optional=False):
+def git(*args, optional=False, index_file=None):
     env = {**os.environ, 'GIT_NO_LAZY_FETCH':'1', 'GIT_TERMINAL_PROMPT':'0'}
+    if index_file: env['GIT_INDEX_FILE']=str(index_file)
     p = subprocess.run(['git','--no-optional-locks','-c','core.fsmonitor=false',*args],
                        capture_output=True, env=env)
     if p.returncode and not optional:
@@ -46,6 +49,16 @@ def git(*args, optional=False):
 
 def paths(*args):
     return {os.fsdecode(x) for x in git(*args).split(b'\0') if x}
+
+def changed_paths(*args):
+    # git diff can rewrite the index despite --no-optional-locks. Give it a disposable copy.
+    source=Path(os.fsdecode(git('rev-parse','--git-path','index').rstrip(b'\n')))
+    with tempfile.TemporaryDirectory() as folder:
+        copy=Path(folder).resolve()/'index'
+        # Keep the timestamp because Git uses it to detect recently edited files.
+        if source.is_file(): shutil.copy2(source,copy)
+        raw=git('diff','--no-ext-diff','--no-textconv','--no-renames','--ignore-submodules=all','--name-only','-z',*args,index_file=copy)
+    return {os.fsdecode(x) for x in raw.split(b'\0') if x}
 
 def wanted(name):
     p=Path(name)
@@ -178,7 +191,7 @@ def navigate(args,names,new,blocked,filters):
                 raise ValueError('Invalid base ref')
             rev=git('merge-base','HEAD',args.base).decode().strip()
         if git('rev-parse','--verify','HEAD',optional=True):
-            changed=paths('diff','--no-ext-diff','--no-textconv','--no-renames','--ignore-submodules=all','--name-only','-z',rev,*pathspec(args.in_dir))|new
+            changed=changed_paths(rev,*pathspec(args.in_dir))|new
             tracked=paths('ls-tree','-r','--name-only','-z',rev,*pathspec(args.in_dir))
         else:
             changed,tracked=names,set()
