@@ -142,7 +142,8 @@ class Instructions(unittest.TestCase):
 
     def test_path_alias_is_not_a_link(self):
         # Windows can spell one folder two ways, for example RUNNER~1 and runneradmin.
-        alias = self.root.parent/'DEMOAP~1'
+        # Use a neutral name because Windows may already have made DEMOAP~1 for 'demo app'.
+        alias = self.root.parent/'alias'
         alias.mkdir()
         with mock.patch.object(Path, 'resolve', return_value=self.root):
             self.assertEqual(instructions.direct_root(alias), self.root)

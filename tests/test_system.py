@@ -167,6 +167,26 @@ class KitTests(unittest.TestCase):
         self.assertNotIn('same.py',result)
         self.assertEqual(before,index.read_bytes())
 
+    def test_scope_reports_new_deleted_and_missing_folders(self):
+        self.put('app/a.py','def a(): pass\n')
+        self.put('old/b.py','def b(): pass\n')
+        self.assertIn('vs empty tree',self.cli('changes'))
+        self.commit()
+        self.put('new/c.py','def c(): pass\n')
+        shutil.rmtree(self.repo/'old')
+        (self.repo/'empty').mkdir()
+        fresh=self.cli('changes','--in-dir','new')
+        self.assertIn('vs HEAD',fresh)
+        self.assertIn('new/c.py now c@1',fresh)
+        self.assertIn('old/b.py base b@1',self.cli('changes','--in-dir','old'))
+        for cmd in (('changes',),('find','absent')):
+            for folder,warns in (('app',False),('empty',False),('typo',True)):
+                result=subprocess.run([sys.executable,'-I',KIT/'kit.py',*cmd,'--in-dir',folder],
+                                      cwd=self.repo,env=self.env,text=True,encoding='utf8',capture_output=True)
+                self.assertEqual(result.returncode,0,result)
+                self.assertIn('0 rows',result.stdout)
+                self.assertEqual('No such folder: '+folder in result.stderr,warns,result)
+
     def test_literal_scope_and_ignored_paths(self):
         self.put('pkg[1]/a.py','def selected(): pass\n')
         self.put('pkg1/a.py','def selected(): pass\n')

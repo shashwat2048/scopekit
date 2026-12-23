@@ -1,8 +1,8 @@
 # ScopeKit 2.0.0 verification
 
-The standalone CLI passed 98 tests on macOS arm64 with Python 3.14.5 and Chromium enabled. A disposable mixed project and home stayed byte-for-byte unchanged across navigation, change review, both doctor modes and a specialist lookup. The suite also exercised literal paths, ignored tracked files, links and the optional four-workflow `focused` profile.
+All 102 tests passed on macOS arm64 with Python 3.13.3 and Chromium enabled. Python 3.10.22 and 3.14.5 each passed 100 with two optional browser skips. A disposable mixed project and home stayed byte-for-byte unchanged across navigation, change review, both doctor modes and a specialist lookup. The suite also exercised literal paths, ignored tracked files, links and the optional four-workflow `focused` profile.
 
-All 127 routing cases and the historical Orderdesk report reproduced offline. The handoff checks passed 24 probes, ten guide budgets and 18 protected files. Upgrades from 1.3.1 passed project preview, repeat update, rollback, conflict and uninstall checks in all three native modes. A temporary personal setup also passed removal, restoration with old-version verification and update. Hosted CI, other platforms and live client behavior were not checked for 2.0.0.
+All 127 routing cases and the historical Orderdesk report reproduced offline. The handoff checks passed 24 probes, ten guide budgets and 18 protected files. Upgrades from 1.3.1 passed project preview, repeat update, rollback, conflict and uninstall checks in all three native modes. A temporary personal setup also passed removal, restoration with old-version verification and update. Hosted Linux, macOS and browser jobs passed at `fa63cf3`. The Windows jobs failed there on a short-name collision in a test fixture, since corrected. Confirm the next hosted run before relying on Windows. Live client behavior was not checked for 2.0.0.
 
 ## Historical 1.3.1 verification
 

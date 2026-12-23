@@ -5,6 +5,9 @@
 - Use navigation and verification directly from a trusted checkout. No setup, persistent rules or routing step is required.
 - Narrow Git inventory for scoped maps, searches and changes, and for single-file outlines. Preserve literal path names and ignore filters.
 - List or explicitly install the four-workflow `focused` profile. Existing profiles, installation defaults, ownership checks and recovery commands remain compatible.
+- Keep the Git index untouched when `changes` meets files with stale timestamps.
+- Accept Windows short paths such as `RUNNER~1` in `doctor --instructions`. Symlinked and junction roots are still refused.
+- Name the correct base when a scoped `changes` covers only new files, and warn when `--in-dir` names a missing folder.
 - Preserve the 1.3.0 agent study as historical evidence. No live performance claims are made for 2.0.0.
 
 ## 1.3.1 · routing and benchmark verification

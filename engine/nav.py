@@ -184,20 +184,21 @@ def relpath(value):
 def navigate(args,names,new,blocked,filters):
     rows=[]; secondary=[]; errors=[]
     term=None
+    known=names
     if args.cmd=='changes':
         rev='HEAD'
         if args.base:
             if args.base.startswith('-') or not re.fullmatch(r'[A-Za-z0-9_./-]+',args.base):
                 raise ValueError('Invalid base ref')
             rev=git('merge-base','HEAD',args.base).decode().strip()
-        if git('rev-parse','--verify','HEAD',optional=True):
+        born=git('rev-parse','--verify','HEAD',optional=True)
+        if born:
             changed=changed_paths(rev,*pathspec(args.in_dir))|new
             tracked=paths('ls-tree','-r','--name-only','-z',rev,*pathspec(args.in_dir))
         else:
             changed,tracked=names,set()
+        known=names|tracked
         selected={s for s in changed-blocked if wanted(s) and (s in names or (not filters and s in tracked and not os.path.lexists(s) and not git('check-ignore','--no-index','--',s,optional=True)))}
-        if filters: print('With ignore filters, deleted files outside the current index may be omitted.')
-        print('Working tree vs',rev[:12] if tracked else 'empty tree','including untracked files. JS/TS locations are approximate.')
     elif args.cmd=='outline':
         path=relpath(args.path)
         if path not in names or Path(path).suffix not in EXT: raise ValueError('Select an eligible Python or JS/TS source file.')
@@ -207,6 +208,12 @@ def navigate(args,names,new,blocked,filters):
         term=args.symbol.strip().casefold()
         if not term: raise ValueError('Specify a symbol.')
     folder=Path(relpath(args.in_dir))
+    # A mistyped folder must not look like a clean result. Deleted folders remain valid.
+    if not folder.is_dir() and not any(folder in Path(s).parents for s in known):
+        print('No such folder:',args.in_dir,file=sys.stderr)
+    if args.cmd=='changes':
+        if filters: print('With ignore filters, deleted files outside the current index may be omitted.')
+        print('Working tree vs',rev[:12] if born else 'empty tree','including untracked files. JS/TS locations are approximate.')
     for name in sorted(selected):
         if folder not in Path(name).parents: continue
         ext=Path(name).suffix
