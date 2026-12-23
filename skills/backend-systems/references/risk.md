@@ -7,6 +7,7 @@ Use the sections that apply. Follow project conventions and the installed framew
 - Define the business operation and its uniqueness scope. Two event IDs may represent one settlement. Verify signatures before accepting webhook data. Reject conflicting reuse of a key. Make replay return a consistent result.
 - Enforce uniqueness in the database. Persist the deduplication decision and business mutation together. A row lock cannot lock a missing row. Choose a guarded update with an affected-row check, or lock existing rows in a consistent order inside a short transaction.
 - Use currency-aware minor units or Decimal with explicit rounding. Preserve ledger history. Assert the net balance and number of entries after duplicate, simultaneous, failed and out-of-order attempts.
+- For stock and order state, guard the status transition and release stock in one transaction. Race two cancellations against a late payment failure and assert a single release. Fail a later order line and assert that earlier reservations roll back.
 - For Django locking tests, use TransactionTestCase or equivalent with independent database connections and synchronization on PostgreSQL. A normal TestCase can hide transaction errors.
 
 ## Jobs and external calls

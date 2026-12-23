@@ -6,8 +6,9 @@
 
 Keep the trusted toolkit directory separate. Set `SK="$HOME/scopekit/kit.py"` in each shell or use its actual absolute path. All examples below run at the **application root**. On Windows use `$SK = "$HOME\scopekit\kit.py"` in PowerShell and replace `python3` with `py -3`. Use `--target "path with spaces"` after the subcommand to choose another application.
 
-- **Project** is the default. The installer adds a self-contained `.scopekit` directory, plus instructions for the chosen clients. Use this for a team or to test safely.
-- **Personal** uses your home directory. Run `python3 -I "$SK" install --global --profile fullstack --agents cursor,codex,claude --no-map`. Add the generated Cursor rule manually. Run `map --write` once inside each desired Git project. This keeps private maps separate. Global install without `--no-map` also maps the current Git root if present.
+- **Standalone** needs only the trusted checkout. Start with a [single command](../README.md#quick-start). No installation, persistent rules or client setup is needed.
+- **Project** is the default scope only when you explicitly install. The installer adds a self-contained `.scopekit` directory, plus instructions for the chosen clients. Use this for a team or to test safely.
+- **Personal** uses your home directory. Run `python3 -I "$SK" install --global --profile focused --agents cursor,codex,claude --no-map --dry-run`. Review the preview before applying it. Cursor User Rules require a manual step. Private maps are optional. Global install without `--no-map` also maps the current Git root if present.
 - **Existing custom setup** deserves a preview. Run `doctor` and `install --dry-run` first. There is no automatic migration of older Devkit content. Preserve prior hooks and maps, compare overlapping triggers and choose a single instruction source. Do not paste a second personal rule over the old one.
 
 ```sh
@@ -19,13 +20,13 @@ python3 -I "$SK" install --profile frontend --agents cursor --native agents --dr
 python3 -I "$SK" install --profile custom --skills designer,animator,ui-review --dry-run
 ```
 
-Installation defaults to fullstack, agent detection and native picker files off. Detection uses executable names, agent folders and selected environment hints. A generic project falls back to `AGENTS.md`. Stack detection informs navigation and can break routing ties. It never removes workflows just because the other side of an app is missing. A new directory without Git can still receive instructions. Use `--no-map` to skip Git entirely. The installer never runs project scripts.
+Use `--profile focused --no-map` for just repo-map, backend-systems, ss-fullstack and ui-review. For compatibility, an explicit install without flags still defaults to fullstack, agent detection and native picker files off. Detection uses executable names, agent folders and selected environment hints. A generic project falls back to `AGENTS.md`. Stack detection informs navigation and can break routing ties. It never removes workflows just because the other side of an app is missing. A new directory without Git can still receive instructions. Use `--no-map` to skip Git entirely. The installer never runs project scripts.
 
 ## Follow a single task
 
 A clear local task needs no setup command, map, workflow or fixed number of reviews. Follow the project's rules and verify the affected behavior. A risky change can be small. For a wallet retry, identify the durable operation ID separately from the delivery ID, trace every writer and check replay, competing updates and recovery against committed state.
 
-Open a requested `.scopekit/skills/NAME/SKILL.md` directly, or use `~/.scopekit` in personal scope. For uncertain work, consult the installed index or try `route`. The optional `--skill` pins a lead. A quoted task can name stages such as `/ss-frontend /ui-review /designer`. The router suggests at most three workflows, keeping service and contract evidence for risky mixed work. Client slash syntax can differ. A name never starts a browser, installs a package or authorizes a write.
+Read one workflow from the trusted checkout with `python3 -I "$SK" skills NAME`. Resolve references beside `skills/NAME/SKILL.md`. Installed copies live under `.scopekit` or `~/.scopekit`. For uncertain work, consult the installed index or try `route`. The optional `--skill` pins a lead. A quoted task can name stages such as `/ss-frontend /ui-review /designer`. The router suggests at most three workflows, keeping service and contract evidence for risky mixed work. Client slash syntax can differ. A name never starts a browser, installs a package or authorizes a write.
 
 ```sh
 python3 -I "$SK" route "Rename a local variable" --file web/Form.tsx
@@ -79,9 +80,6 @@ DEMO="$(mktemp -d)/reading room"
 python3 -I benchmarks/lab.py "$DEMO"
 (
   cd "$DEMO" || exit 1
-  python3 -I "$SK" install --agents all
-  python3 -I "$SK" verify
-  python3 -I "$SK" map --write
   python3 -I "$SK" map --in-dir catalog
   python3 -I "$SK" find reserve
   python3 -I "$SK" outline catalog/stock.py
@@ -90,7 +88,6 @@ python3 -I benchmarks/lab.py "$DEMO"
   python3 -I "$SK" changes --limit 5
   python3 -I "$SK" doctor
   python3 -m unittest discover -s tests
-  python3 -I "$SK" uninstall
 )
 ```
 
@@ -113,7 +110,7 @@ Managed sections start with `<!-- scopekit:start -->` and end with `<!-- scopeki
 The receipt lives in `~/.scopekit-state/<project-path-hash>/owned.json` or `~/.scopekit-state/global/owned.json`. Private `undo-*` directories hold numbered originals and a record. Cache files are `map.json` and `map.md`. They can contain sensitive names or instruction text. Do not commit or share this folder.
 
 ```sh
-# Keep the original selection when moving from 1.2.0 or 1.3.0 to 1.3.1.
+# Keep the original selection when moving from 1.3.1 to 2.0.0.
 python3 -I "$SK" update --dry-run
 python3 -I "$SK" update
 python3 -I "$SK" verify

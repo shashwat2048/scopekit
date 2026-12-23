@@ -123,6 +123,71 @@ class KitTests(unittest.TestCase):
         for f in ['link.py','../outside.py','hidden.py','excluded.py']:
             self.cli('outline',f,expect=1)
 
+    def test_standalone_leaves_project_and_home_unchanged(self):
+        self.backend()
+        self.frontend()
+        self.put('api/tests/test_billing.py','')
+        self.put('api/ignored.py','def debit(): pass\n')
+        self.commit()
+        self.put('.gitignore','api/ignored.py\n')
+        self.put('api/billing/new.py','def debit(): pass\n')
+        self.put('web/new.py','def debit(): pass\n')
+
+        def snapshot():
+            return {(root,p.relative_to(root)): p.read_bytes() if p.is_file() else None
+                    for root in (self.repo,self.home) for p in root.rglob('*')}
+
+        before=snapshot()
+        self.assertIn('Full-stack hints',self.cli('map'))
+        self.assertIn('Backend hints',self.cli('map','--in-dir','api'))
+        hits=self.cli('find','debit','--in-dir','api','--limit','1')
+        self.assertIn('Ledger.debit',hits)
+        self.assertIn('2 hidden',hits)
+        self.assertIn('Ledger.debit',self.cli('outline','api/billing/models.py'))
+        self.assertIn('models.py',self.cli('deps','api/billing/tasks.py'))
+        self.assertIn('test_billing.py',self.cli('tests','api/billing/models.py'))
+        changes=self.cli('changes','--in-dir','api')
+        self.assertIn('api/billing/new.py',changes)
+        self.assertNotIn('web/',changes)
+        self.assertIn('Receipt: none',self.cli('doctor'))
+        self.assertEqual(json.loads(self.cli('doctor','--instructions','--json'))['files_checked'],0)
+        self.assertIn('backend-systems',self.cli('skills','backend-systems'))
+        self.assertEqual(before,snapshot())
+
+    def test_literal_scope_and_ignored_paths(self):
+        self.put('pkg[1]/a.py','def selected(): pass\n')
+        self.put('pkg1/a.py','def selected(): pass\n')
+        self.put('pkg[1]/blocked.py','def selected(): pass\n')
+        self.commit()
+        self.put('.scopeignore','**/blocked.py\n')
+        self.put('pkg[1]/a.py','def selected(): return 1\n')
+        self.put('pkg1/a.py','def selected(): return 2\n')
+        for cmd in (('find','selected'),('changes',)):
+            result=self.cli(*cmd,'--in-dir','pkg[1]')
+            self.assertIn('pkg[1]/a.py',result)
+            self.assertNotIn('pkg1/',result)
+            self.assertNotIn('blocked.py',result)
+        self.cli('outline','pkg[1]/blocked.py',expect=1)
+        self.cli('map','--in-dir','../outside',expect=1)
+
+    def test_focused_opt_in(self):
+        names={'repo-map','backend-systems','ss-fullstack','ui-review'}
+        listing=self.cli('skills','--profile','focused')
+        self.assertEqual({line.split()[0] for line in listing.splitlines()},names)
+        self.assertFalse((self.repo/'.scopekit').exists())
+        self.cli('install','--agents','codex','--profile','focused','--no-map')
+        self.cli('verify')
+        root=self.repo/'.scopekit'
+        self.assertEqual({p.parent.name for p in root.glob('skills/*/SKILL.md')},names)
+        index=(root/'INDEX.md').read_text()
+        for name in names:
+            self.assertIn('- '+name+' ',index)
+        self.assertFalse((self.repo/'.agents').exists())
+        self.cli('update','--no-map')
+        self.assertEqual(json.loads((root/'bundle.json').read_text())['profile'],'focused')
+        self.cli('uninstall')
+        self.assertFalse((self.repo/'AGENTS.md').exists())
+
     def test_default_install(self):
         self.backend()
         self.cli('install','--agents','all','--dry-run')

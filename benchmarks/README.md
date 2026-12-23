@@ -6,6 +6,8 @@ The offline results below measure text and deterministic behavior without model 
 
 ## Offline results
 
+Standalone 2.0.0 adds no persistent instructions. The guide measurements below apply to optional installations. The new `focused` profile has four workflows and a 211-byte index. Previous profile measurements and the 1.3.0 session results are unchanged.
+
 Run `python3 -I benchmarks/run.py` from the trusted toolkit root with Git and Python 3.10+. The runner builds a disposable practice project. CI adds `--check` to compare the parsed report with [offline.json](offline.json). The default run uses no network or extra packages. For token counts, `--tokens` uses optional tiktoken with o200k_base and may download vocabulary on a cache miss.
 
 Every 1.3 project guide is **598 UTF-8 bytes, 83 words and 118 tokens**. The personal path adds four bytes with unchanged word and token counts. Both scopes share the 800-byte and 100-word limits. The table compares the 1.2.0 project guide alone with the optional profile-specific lookup in 1.3.1.

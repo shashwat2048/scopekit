@@ -10,6 +10,8 @@ Trace every writer, including retries, cancellation and repair. State the invari
 
 Compare a conditional decrement with a locked read and update. Count affected rows, keep the transaction short and protect duplicate business operations with durable uniqueness where needed. A relative update alone cannot identify a replay. Verify success, contention, duplicate identity, conflicting payload, rollback and exhaustion against the relevant store. Explain what a simplified in-memory demonstration leaves unverified.
 
+For inventory, race two cancellations of the same order against a late payment failure. Guard the state transition and release stock in one transaction. Assert one release, the final order state and the committed stock count. Fail the second line of a multi-item checkout and verify that the first reservation rolls back. Replay a wallet payment with another event ID and assert one ledger entry and one balance change for that payment.
+
 ## Example 2 · API plus UI
 
 > Let a customer edit their shipping label. Reject unauthorized changes. Preserve input after a failed save. Keep old clients working.

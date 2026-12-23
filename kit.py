@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ScopeKit. Portable task routing, project navigation and verification."""
+"""ScopeKit. Local repository navigation and verification. No installation required."""
 import sys
 from pathlib import Path
 sys.dont_write_bytecode = True
@@ -31,33 +31,6 @@ def parser():
             cmd.add_argument("--global",dest="shared",action="store_true",help="Use personal installation in the home folder")
         return cmd
 
-    for name,summary in [("install","Install a profile and cache a project map"),("update","Refresh owned files, optionally change profile"),
-                         ("verify","Compare all installed files with this release"),("uninstall","Remove only locally owned content"),
-                         ("rollback","Undo the last successful scoped change")]:
-        a=command(name,summary,True)
-        a.set_defaults(native=None,agents=None,profile=None,skills=None,dry_run=False,interactive=False,no_map=False,verbose=False)
-        if name!="verify":
-            a.add_argument("--dry-run",action="store_true")
-            a.add_argument("--verbose",action="store_true")
-        if name in ("install","update"):
-            a.add_argument("--profile",choices=[*PROFILES,"custom"])
-            a.add_argument("--skills",help="Comma-separated names for custom")
-            a.add_argument("--agents",help="auto, all or comma-separated "+", ".join(install.AGENTS))
-            a.add_argument("--native",choices=["off","agents","claude"],help="Optional thin native picker files")
-            a.add_argument("--interactive",action="store_true")
-            a.add_argument("--no-map",action="store_true",help="Skip private map generation")
-    a=command("route","Choose workflows from intent, risk and files",True)
-    a.add_argument("task",nargs="?",default="")
-    a.add_argument("--mode",choices=MODES)
-    a.add_argument("--skill",choices=sorted(CARDS))
-    a.add_argument("--file",action="append",default=[],help="Relevant relative path hint, repeatable")
-    a.add_argument("--profile",choices=list(PROFILES),help="Preview a named profile")
-    output=a.add_mutually_exclusive_group()
-    output.add_argument("--json",action="store_true")
-    output.add_argument("--read",action="store_true",help="Print only selected bundled instructions")
-    a=cmds.add_parser("skills",help="List or read bundled workflows")
-    a.add_argument("name",nargs="?",choices=sorted(CARDS))
-    a.add_argument("--profile",choices=list(PROFILES),default="fullstack")
     a=command("doctor","Detect tools, overlap and stale map or documentation",True)
     a.add_argument("--instructions",action="store_true",help="Check project rules only, without reading personal rules")
     a.add_argument("--json",action="store_true",help="JSON report for --instructions")
@@ -74,6 +47,33 @@ def parser():
         else: a.add_argument("path")
         if n in ("find","changes"): a.add_argument("--in-dir",default=".")
         a.add_argument("--limit",type=int,default=16)
+    for name,summary in [("install","Optional persistent setup for coding agents"),("update","Refresh owned files, optionally change profile"),
+                         ("verify","Compare all installed files with this release"),("uninstall","Remove only locally owned content"),
+                         ("rollback","Undo the last successful scoped change")]:
+        a=command(name,summary,True)
+        a.set_defaults(native=None,agents=None,profile=None,skills=None,dry_run=False,interactive=False,no_map=False,verbose=False)
+        if name!="verify":
+            a.add_argument("--dry-run",action="store_true")
+            a.add_argument("--verbose",action="store_true")
+        if name in ("install","update"):
+            a.add_argument("--profile",choices=[*PROFILES,"custom"])
+            a.add_argument("--skills",help="Comma-separated names for custom")
+            a.add_argument("--agents",help="auto, all or comma-separated "+", ".join(install.AGENTS))
+            a.add_argument("--native",choices=["off","agents","claude"],help="Optional thin native picker files")
+            a.add_argument("--interactive",action="store_true")
+            a.add_argument("--no-map",action="store_true",help="Skip private map generation")
+    a=command("route","Suggest optional workflows on request",True)
+    a.add_argument("task",nargs="?",default="")
+    a.add_argument("--mode",choices=MODES)
+    a.add_argument("--skill",choices=sorted(CARDS))
+    a.add_argument("--file",action="append",default=[],help="Relevant relative path hint, repeatable")
+    a.add_argument("--profile",choices=list(PROFILES),help="Preview a named profile")
+    output=a.add_mutually_exclusive_group()
+    output.add_argument("--json",action="store_true")
+    output.add_argument("--read",action="store_true",help="Print only selected bundled instructions")
+    a=cmds.add_parser("skills",help="List optional workflows or read one by name")
+    a.add_argument("name",nargs="?",choices=sorted(CARDS))
+    a.add_argument("--profile",choices=list(PROFILES),default="fullstack")
     a=cmds.add_parser("parity",help="Compare two trusted HTML files or dedicated snapshot directories")
     a.add_argument("before",type=Path)
     a.add_argument("after",type=Path)
@@ -269,7 +269,8 @@ def main():
             print(text.splitlines()[2],"·","refreshed" if changed else "reused",path)
         return
     if not nav.enter(args.target): raise ValueError("Use a Git checkout with Git installed.")
-    data=nav.inventory()
+    scope=args.path if args.cmd=="outline" else getattr(args,"in_dir",".")
+    data=nav.inventory(scope)
     names=data[0]
     if args.cmd=="map":
         if args.in_dir!=".":

@@ -19,6 +19,11 @@
       "bytes": 598,
       "words": 83,
       "characters": 598
+    },
+    "focused": {
+      "bytes": 598,
+      "words": 83,
+      "characters": 598
     }
   },
   "personal_profiles": {
@@ -38,6 +43,11 @@
       "characters": 602
     },
     "fullstack": {
+      "bytes": 602,
+      "words": 83,
+      "characters": 602
+    },
+    "focused": {
       "bytes": 602,
       "words": 83,
       "characters": 602
@@ -335,6 +345,49 @@
         "bytes": 1430,
         "words": 224,
         "characters": 1376
+      },
+      "project_single_bytes": {
+        "codex": 643,
+        "cursor": 643,
+        "claude": 643,
+        "copilot": 643,
+        "gemini": 643,
+        "windsurf": 643,
+        "generic": 643
+      },
+      "project_combined_bytes": {
+        ".claude/rules/scopekit.md": 234,
+        ".github/copilot-instructions.md": 234,
+        "AGENTS.md": 643,
+        "GEMINI.md": 234
+      },
+      "personal_bytes": {
+        ".claude/rules/scopekit.md": 647,
+        ".codex/AGENTS.md": 647,
+        ".copilot/copilot-instructions.md": 647,
+        ".devin/global_rules.md": 647,
+        ".gemini/GEMINI.md": 647,
+        ".scopekit/CURSOR.md": 602,
+        ".scopekit/GENERIC.md": 602
+      }
+    },
+    "focused": {
+      "available_workflows": 4,
+      "available_references": 6,
+      "index": {
+        "bytes": 211,
+        "words": 31,
+        "characters": 203
+      },
+      "project_core_plus_index": {
+        "bytes": 809,
+        "words": 114,
+        "characters": 801
+      },
+      "personal_core_plus_index": {
+        "bytes": 813,
+        "words": 114,
+        "characters": 805
       },
       "project_single_bytes": {
         "codex": 643,

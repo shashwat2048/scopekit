@@ -1,4 +1,10 @@
-# ScopeKit 1.3.1 verification
+# ScopeKit 2.0.0 verification
+
+The standalone CLI passed 98 tests on macOS arm64 with Python 3.14.5 and Chromium enabled. A disposable mixed project and home stayed byte-for-byte unchanged across navigation, change review, both doctor modes and a specialist lookup. The suite also exercised literal paths, ignored tracked files, links and the optional four-workflow `focused` profile.
+
+All 127 routing cases and the historical Orderdesk report reproduced offline. The handoff checks passed 24 probes, ten guide budgets and 18 protected files. Upgrades from 1.3.1 passed project preview, repeat update, rollback, conflict and uninstall checks in all three native modes. A temporary personal setup also passed removal, restoration with old-version verification and update. Hosted CI, other platforms and live client behavior were not checked for 2.0.0.
+
+## Historical 1.3.1 verification
 
 23 December 2026 · GitHub distribution · local macOS arm64 checks
 

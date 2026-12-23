@@ -40,6 +40,7 @@ PROFILES = {
     "frontend": SHARED | FRONT,
     "backend": SHARED | {"backend-systems"},
     "fullstack": set(CARDS),
+    "focused": {"repo-map", "backend-systems", "ss-fullstack", "ui-review"},
 }
 GROUPS = [
     ("Explain, rationale, teach", "how why teach"),

@@ -69,15 +69,21 @@ def safe_read(name):
         raise ValueError('Non-text or too large')
     return data
 
-def inventory():
+def pathspec(scope):
+    # Treat user paths literally, including Git magic and glob characters.
+    path=relpath(scope)
+    return ['--', ':(literal)'+path] if path!='.' else ['--']
+
+def inventory(scope='.'):
+    spec=pathspec(scope)
     filters=[]
     for name in ('.cursorignore','.agentignore','.scopeignore'):
         p=Path(name)
         if p.is_symlink(): raise ValueError('Review symlink at '+name)
         if p.is_file(): filters.append('--exclude-from='+name)
-    tracked=paths('ls-files','--cached','-z')
-    blocked=paths('ls-files','--cached','--ignored','--exclude-standard',*filters,'-z')
-    new=paths('ls-files','--others','--exclude-standard',*filters,'-z')
+    tracked=paths('ls-files','--cached','-z',*spec)
+    blocked=paths('ls-files','--cached','--ignored','--exclude-standard',*filters,'-z',*spec)
+    new=paths('ls-files','--others','--exclude-standard',*filters,'-z',*spec)
     names={s for s in (tracked | new) - blocked if wanted(s) and Path(s).resolve()==ROOT/s and Path(s).is_file() and Path(s).stat().st_size<=MAX_BYTES}
     return names,new,blocked,filters
 
@@ -172,8 +178,8 @@ def navigate(args,names,new,blocked,filters):
                 raise ValueError('Invalid base ref')
             rev=git('merge-base','HEAD',args.base).decode().strip()
         if git('rev-parse','--verify','HEAD',optional=True):
-            changed=paths('diff','--no-ext-diff','--no-textconv','--no-renames','--ignore-submodules=all','--name-only','-z',rev,'--')|new
-            tracked=paths('ls-tree','-r','--name-only','-z',rev)
+            changed=paths('diff','--no-ext-diff','--no-textconv','--no-renames','--ignore-submodules=all','--name-only','-z',rev,*pathspec(args.in_dir))|new
+            tracked=paths('ls-tree','-r','--name-only','-z',rev,*pathspec(args.in_dir))
         else:
             changed,tracked=names,set()
         selected={s for s in changed-blocked if wanted(s) and (s in names or (not filters and s in tracked and not os.path.lexists(s) and not git('check-ignore','--no-index','--',s,optional=True)))}

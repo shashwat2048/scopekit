@@ -1,6 +1,6 @@
 # Client support and instruction precedence
 
-The installer targets standard user directories and ordinary repository roots. **Fully supported** means the documented operation was exercised end to end here. **Partial** means documented integration with file-level tests. **Experimental** covers changing or ambiguous discovery. **Untested** means no runtime validation. None of the external agents were launched in the release environment.
+Standalone commands need no client setup. The optional installer targets standard user directories and ordinary repository roots. **Fully supported** means the documented operation was exercised end to end here. **Partial** means documented integration with file-level tests. **Experimental** covers changing or ambiguous discovery. **Untested** means no runtime validation. None of the external agents were launched in the release environment.
 
 | Target | Project instruction | Personal instruction under home | Support and evidence |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ The installer targets standard user directories and ordinary repository roots. *
 
 Selecting several project agents shares one AGENTS block wherever applicable. The Claude, Gemini and Copilot adapters become short conditional pointers to the same `.scopekit/CORE.md` when the common block is present. Each pointer preserves scope and failure checks even if the shared guide is shadowed. It suggests reading CORE only when needed and absent. A Claude-only project gets the compact guide directly, as do other clients without a shared block. No client needs to preload every workflow. Personal adapters live in separate client locations.
 
-Version 1.3.1 keeps the same adapter markers, 27 workflows and profile membership. The optional references live under their owning workflow and travel with native wrappers through the existing relative instructions. Preview `update --dry-run` in the original scope. Keep custom subsets by omitting profile, skills, native and agent flags. No browser, design account or additional runtime is required for routing.
+Version 2.0.0 adds the optional focused profile and preserves existing adapter markers, 27 workflows and prior profile membership. The optional references live under their owning workflow and travel with native wrappers through the existing relative instructions. Preview `update --dry-run` in the original scope. Keep custom subsets by omitting profile, skills, native and agent flags. No browser, design account or additional runtime is required for routing.
 
 Check nested guidance from the project root down to the file being changed. An existing import or higher-priority override can still duplicate or suppress instructions. If both scopes exist, prefer the project copy. Avoid installing both scopes for the same client unless you have checked its resolved context. ScopeKit cannot see rules stored in a client UI.
 

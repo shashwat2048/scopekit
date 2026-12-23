@@ -1,10 +1,10 @@
 # Building a site with ScopeKit
 
-Open the project in a new agent chat after [installing the kit](README.md#install-or-upgrade). Start with one frontend request. The agent can read the supporting workflows as needed. No need to call six commands in sequence.
+For an on-demand check, run `python3 -I "$HOME/scopekit/kit.py" skills ui-review` from your application. Follow the existing design system. Installation, design inspiration and native pickers are optional.
 
 ## Start with the visitor
 
-Describe the product in your own words. To force a workflow, ask the agent to read `ss-frontend` in the installed skill folder. Native pickers are optional.
+Describe the product in your own words. For implementation guidance, read `skills/ss-frontend/SKILL.md` in the trusted checkout.
 
 > Build the homepage for a ceramic studio selling small batches. Visitors need to choose a cup by size, glaze and availability. Use the product records and photography in this project. Show enough detail to make a decision on a phone. Choose a distinctive layout, implement the main interaction and check the rendered page. If you add motion, use it to explain the object or interaction. Flag any missing product facts.
 

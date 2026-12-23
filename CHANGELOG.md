@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 · on-demand repository tools
+
+- Use navigation and verification directly from a trusted checkout. No setup, persistent rules or routing step is required.
+- Narrow Git inventory for scoped maps, searches and changes, and for single-file outlines. Preserve literal path names and ignore filters.
+- List or explicitly install the four-workflow `focused` profile. Existing profiles, installation defaults, ownership checks and recovery commands remain compatible.
+- Preserve the 1.3.0 agent study as historical evidence. No live performance claims are made for 2.0.0.
+
 ## 1.3.1 · routing and benchmark verification
 
 - Keep simple version bumps and single-file variable renames lightweight. Preserve the distinction between advice, investigation and requested changes.
