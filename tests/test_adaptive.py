@@ -13,6 +13,58 @@ from engine.skills import CARDS, guide
 
 
 class Adaptive(unittest.TestCase):
+    def test_lookup_verbs_and_neighboring_repairs(self):
+        for task in ('Show the tests for billing', 'List the files that handle checkout retries',
+                     'List our existing tests for billing'):
+            r = route(task)
+            self.assertTrue(r['read_only'])
+            self.assertEqual(r['skills'], ['repo-map'])
+            self.assertEqual(r['risk'], 'high')
+        for task in ('List the tests for billing and add a regression test',
+                     'Map our repo and add a regression test for duplicate debits'):
+            r = route(task)
+            self.assertFalse(r['read_only'], task)
+            self.assertIn('backend-systems', r['skills'])
+        for task in ('Map my repo', 'Create a map of the repo and find tests',
+                     'Please create a map of our repository', 'Create a map of a project'):
+            r = route(task, mode='quick')
+            self.assertEqual(r['skills'], ['repo-map'], task)
+            self.assertTrue(r['read_only'], task)
+        self.assertFalse(route('Create a map of the repo and update the README')['read_only'])
+        answer = route('Please just tell me what this function does')
+        self.assertTrue(answer['read_only'])
+        self.assertEqual(answer['skills'], [])
+
+    def test_map_object_and_profile(self):
+        r = route('Map my reports to the billing API')
+        self.assertFalse(r['read_only'])
+        self.assertIn('backend-systems', r['skills'])
+        r = route('Show the tests for billing', names={'verification'})
+        self.assertTrue(r['read_only'])
+        self.assertEqual(r['skills'], [])
+        self.assertEqual(r['risk'], 'high')
+
+    def test_preserve_request_and_credit_context(self):
+        for task in ('Fix a React dialog but leave the code untouched',
+                     'Update the login page without touching any files',
+                     'Fix a typo without making any changes'):
+            self.assertTrue(route(task)['read_only'], task)
+        for task in ('Redesign the page. Do not change the copy.',
+                     'Redesign the page without making any changes to the copy'):
+            r = route(task)
+            self.assertFalse(r['read_only'], task)
+            self.assertIn('preserve', r['guides'])
+        for phrase in ('movie credits', 'film credits', 'opening credits', 'end credits'):
+            r = route('Fix a typo in the '+phrase)
+            self.assertEqual((r['mode'], r['risk'], r['skills']), ('quick', 'low', []))
+        r = route('Fix a typo in the movie credits', paths=['api/wallet/views.py'], mode='quick')
+        self.assertEqual(r['risk'], 'high')
+        self.assertIn('backend-systems', r['skills'])
+        for task in ('Review duplicate wallet deductions for movie credits',
+                     'Review credits deducted twice', 'Review billing for the closing credits',
+                     'Review year-end credits on an account statement'):
+            self.assertIn('backend-systems', route(task)['skills'])
+
     def test_examples(self):
         cases = json.loads((ROOT/'benchmarks/adaptive.json').read_text(encoding='utf8'))
         for task, paths, skills, risk, read_only, guides in cases:

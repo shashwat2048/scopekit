@@ -19,7 +19,7 @@ Use the map to show me one real entry point, a related test if one exists,
 and how to run it. Don’t edit app code, change global settings, commit or push.
 ```
 
-For this candidate, confirm the reviewed CLI reports `1.3.0` before use. A clone follows the published branch and may still contain an earlier release.
+Check the reviewed checkout with `python3 -I ~/scopekit/kit.py --version`. These instructions cover 1.3.0. A clone follows the default branch, so check the Git revision too when comparing routing behavior.
 
 The full setup adds `.scopekit/`, a managed section in `AGENTS.md` and a Claude rule. The private map and backups stay in your home directory. Review the diff before sharing it with your team.
 

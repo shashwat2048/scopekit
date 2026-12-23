@@ -13,6 +13,9 @@ REPLAY = r"retr(?:y(?:ing)?|ies|ied)|redeliver\w*|replay\w*|idempoten\w*"
 CHANGE = (r"add|write|modify|change|edit|update|replace|rename|refactor|fix|patch|correct|"
           r"repair|resolve|implement|create|build|extend|remove|delete|apply|improve|address|remediate")
 FOLLOWUP = re.compile(r"(?:\b(?:and|then|also|please)\s+|[,;.]\s*)(?:also |then )?(?:"+CHANGE+r")\b")
+PROJECT_MAP = r"map (?:of )?(?:the |this |my |our |a )?(?:repo(?:sitory)?|project|codebase)"
+COPY_LIMIT = (r"\b(?:(?:do not|don.t) (?:change|edit|rewrite)|without touching|"
+              r"without (?:making )?(?:any )?(?:edits?|changes?) to) (?:the )?(?:copy|content|text|wording)\b")
 
 
 def direct_result(reason, readonly, high=False, lookup=False, names=()):
@@ -31,8 +34,8 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     t = task.lower().strip()
     if not t and not manual:
         raise ValueError("Provide a short non-sensitive task description.")
-    def has(pattern):
-        return bool(re.search(r"\b(?:" + pattern + r")\b", t))
+    def has(pattern, text=None):
+        return bool(re.search(r"\b(?:" + pattern + r")\b", t if text is None else text))
     f = " ".join(str(p).lower().replace("\\","/") for p in paths)
     # Honor multiple explicit skills. Paths and unknown client commands are not workflows.
     requested = list(dict.fromkeys(x for x in re.findall(r"(?:^|\s)[/$]([a-z0-9-]+)(?=\s|[,.:]|$)", t) if x in CARDS))
@@ -51,7 +54,9 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     t, hints = references(t)
     recipes,visual_tools,figma,visual = signals(t)
     sensitive = has(r"permissions?|passwords?|secrets?|security|authentication|auth|authorization|oauth|tenant|access control|roles?|login|csrf|session (?:cookie|token|fixation|store)|privacy|token leak")
-    money = has(MONEY) or bool(re.search(r"(?:^|[/ ._-])(?:"+MONEY+r")(?=[/ ._-]|$)", f))
+    # Disambiguate media attribution without hiding a separate wallet or payment signal.
+    finance_text = re.sub(r"\b(?:movie|film|closing|opening|(?<!-)end) credits\b", " ", t)
+    money = has(MONEY, finance_text) or bool(re.search(r"(?:^|[/ ._-])(?:"+MONEY+r")(?=[/ ._-]|$)", f))
     data = money or has(REPLAY) or has(r"concurren\w*|race(?:s| condition)?|charge\w*|webhooks?|duplicate (?:event|order|write|job)s?|deadlocks?|migration\w*|schema|backfill|transaction\w*|data loss|oversell\w*")
     destructive = has(r"destructive|drop table|delete (?:all|data)|production|deploy\w*|rollout|rollback")
     pathrisk = bool(re.search(r"(?:^|[/ ._-])(migrations?|billing|payments?|auth|permissions|secrets|ledger|security)(?:[/ ._-]|$)", f))
@@ -64,20 +69,26 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     both = has(r"full[ -]?stack|end.to.end|across (?:both|layers)|wire .* to .*api") or (ui and be)
     context = "ss-fullstack" if both else "ss-frontend" if ui else "backend-systems" if be or data or pathrisk else None
     review = has(r"review|audit|critique|check (?:the )?diff|look for gaps|inspect (?:this |the )?(?:diff|pr)|roast|assess")
-    followup = bool(FOLLOWUP.search(t))
-    inquiry = has(r"^(?:please )?(?:explain|what (?:does|is)|why|how (?:does|is)|check (?:if|whether)|can (?:this|these|two)|find (?:out|whether|the cause))")
-    lookup = has(r"^(?:please )?(?:find|locate|show me|point me to|where (?:is|are|do|does|can)|which (?:file|test|spec|module|function|class)s?)")
+    followup = bool(FOLLOWUP.search(t.removeprefix("please ")))
+    inquiry = has(r"^(?:please )?(?:explain|(?:just )?tell me what|what (?:does|is)|why|how (?:does|is)|check (?:if|whether)|can (?:this|these|two)|find (?:out|whether|the cause))")
+    lookup = has(r"^(?:please )?(?:find|locate|show me|(?:create a )?"+PROJECT_MAP+r"|"
+                 r"(?:show|list) (?:the |all |existing |my |our )*(?:tests?|specs?|files?|functions?|modules?)|"
+                 r"point me to|where (?:is|are|do|does|can)|which (?:file|test|spec|module|function|class)s?)")
     lookup = lookup and not (followup or review or inquiry or has(r"root cause|diagnose|investigate|why|how to|security issues?"))
     # A content lock limits a requested redesign. A prohibition on edits limits the whole task.
-    scope_text = t
+    scope_text, copy_limits = t, 0
     if ui and has(r"redesign|restyle|build|implement|create"):
-        scope_text = re.sub(r"\b(?:do not|don.t) (?:change|edit|rewrite) (?:the )?(?:copy|content|text|wording)\b", "", t)
+        scope_text, copy_limits = re.subn(COPY_LIMIT, "", t)
+    # A request to preserve the whole project overrides an apparent repair verb.
+    no_touch = has(r"leave (?:the |this |my |all )?(?:files?|code|project|repo|repository|workspace|working tree|everything) (?:untouched|alone)|"
+                   r"(?:without touching|(?:do not|don.t|never) touch) (?:the |any |my )?(?:files?|code|project|repo|repository|anything)|"
+                   r"without (?:making )?(?:any )?(?:edits?|changes?)", scope_text)
     prohibited = re.search(r"\b(?:do not|don.t|never) (?:\w+ )?(?:"+CHANGE+r")\b", scope_text)
-    readonly = bool(prohibited or mode=="audit" or lookup or (inquiry and not followup) or has(
+    readonly = bool(prohibited or no_touch or mode=="audit" or lookup or (inquiry and not followup) or has(
         r"read[ -]?only|change nothing|make no changes|no (?:code |file )?(?:edits?|changes?|writes?|implementation)|"
         r"(?:review|design|plan|analysis|explain|audit|investigate|investigation|lookup|explanation)[ -]only|"
-        r"without (?:edits|editing|changing|modifying)|leave .{0,32}unchanged|"
-        r"how (?:can|do|should|would|could) (?:i|we)|explain (?:to me )?how to|(?:suggest|propose) (?:a |the )?fix"))
+        r"without (?:editing|changing|modifying)|leave .{0,32}unchanged|"
+        r"how (?:can|do|should|would|could) (?:i|we)|explain (?:to me )?how to|(?:suggest|propose) (?:a |the )?fix", scope_text))
     repair = has(CHANGE+r"|polish|restyle|refresh|revamp|unslop|make|redesign")
     if review:
         repair = has(r"^(?:fix|implement|repair|resolve|patch)")
@@ -101,11 +112,11 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         ship=False
     compare_tools = bool(recipes or visual_tools) and has(r"compare|vs\.?|versus|which|should (?:i|we)|choose|recommend|evaluate|pick|trade.offs?")
     design_work = ui and has(r"polish|restyle|unslop|less (?:generic|ai)|look (?:premium|better)|make .* (?:premium|polished)|(?:improve|add|fix) (?:the )?(?:contrast|accessibility|a11y)")
-    content_lock = has(r"(?:content|copy|text|wording) (?:must |should )?(?:remain|stay|unchanged|identical)|(?:preserve|keep|same|unchanged) (?:all |the |original |existing |website )*(?:content|copy|text|wording)|(?:do not|don.t) (?:rewrite|change) (?:the )?(?:content|copy|text)")
+    content_lock = copy_limits or has(r"(?:content|copy|text|wording) (?:must |should )?(?:remain|stay|unchanged|identical)|(?:preserve|keep|same|unchanged) (?:all |the |original |existing |website )*(?:content|copy|text|wording)|(?:do not|don.t) (?:rewrite|change) (?:the )?(?:content|copy|text)")
     all_pages = has(r"(?:all|every|each)(?: the| website| site| existing)* (?:pages?|routes?|screens?)|multi.page|site.wide|entire (?:site|website)")
     docs = has(r"readme|handoff|hand.off|changelog|documentation|write (?:the )?docs|document (?:the |this )?\w+")
     explicit_read = has(r"explain|teach|walk me through|why|how (?:does|can|do|should|would|could)|investigate|diagnose|what causes|what changed|trace|analyze|analyse|summari[zs]e")
-    simple_answer = re.fullmatch(r"^(?:please )?(?:explain (?:what )?|what does )(?:this |the )(?:function|helper|method|line|snippet)(?: (?:does|do|returns?|means?))?[?.!]*", t)
+    simple_answer = re.fullmatch(r"^(?:please )?(?:explain (?:what )?|(?:just )?tell me what |what does )(?:this |the )(?:function|helper|method|line|snippet)(?: (?:does|do|returns?|means?))?[?.!]*", t)
     local = has(r"rename (?:a |the |this )?local (?:variable|var|identifier)")
     copy = has(r"one[ -]word (?:copy|text|label)|(?:change|fix|replace) (?:a |the )?(?:single |one )word")
     if not manual and mode in (None, "quick", "investigation"):
@@ -142,7 +153,8 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         m, main = choose("investigation","teach","learning request")
     elif has(r"why (?:did|was|were|is .+ designed|choose)|historical|rationale|decision history") and not bug:
         m, main = choose("investigation","why","historical evidence")
-    elif (has(r"onboard\w*") and (not ui or has(r"onboard me|to (?:the |this )?(?:repo|repository|codebase)"))) or has(r"repo.?map|map (?:the |this )?(?:project|codebase|repo\w*)|unfamiliar (?:project|repo\w*)|where do i start"):
+    elif (has(r"onboard\w*") and (not ui or has(r"onboard me|to (?:the |this )?(?:repo|repository|codebase)"))) or (
+            not followup and has(PROJECT_MAP+r"|repo.?map|unfamiliar (?:project|repo(?:sitory)?)|where do i start")):
         m, main = choose("investigation","repo-map","project orientation")
     elif ship and not (bug or has(r"deploy button|release notes")):
         m, main = choose("readiness","delivery","release evidence")

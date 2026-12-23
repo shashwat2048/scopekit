@@ -1,5 +1,13 @@
 # ScopeKit 1.3.0 verification
 
+## Routing review
+
+The follow-up to `cae12cbe2515789cc18bd4a7be8e2b7a92650186` corrects four reproduced misses. Showing billing tests and mapping a repository are read-only lookups. A request to leave code untouched keeps a dialog fix read-only. A typo in movie credits takes the quick path. The added tests also cover explicit edits after a lookup, a copy-only restriction during a redesign, financial file hints and a profile without repo-map.
+
+On macOS arm64 with Python 3.14.5, 81 tests passed offline with two browser skips. All **83 tests** passed with Chromium enabled. The 127 authored examples reproduced the saved report exactly. All 24 handoff probes, eight guide budgets, 18 preservation checks, the instruction audit fixture and the three 1.2.0 project migration modes passed. The router remains a wording-based hint. These results cover the local revision and do not measure live client behavior.
+
+## Original candidate
+
 23 December 2026 · Local candidate based on GitHub revision `d5eb54570a28f8c958ed427ea26f2339313e5d82`
 
 ## Scope and reproduction

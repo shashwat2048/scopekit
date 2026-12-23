@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.3.0 · local candidate
+## 1.3.0 · optional workflows and instruction checks
 
 - Made specialist selection optional in every adapter. The guide is 83 words and the on-demand index lists installed workflows only. All 27 names, profiles and native options remain available.
 - Separated lookups from test writing, preserved read-only screenshot comparisons and expanded wallet, retry and competing-writer checks. Direct tasks skip map and UI discovery.
+- Recognized requests to show tests, list files, map a repository or leave code untouched. Movie credits no longer trigger financial checks on their own. A separate wallet or billing signal still does.
 - Added a bounded, project-only `doctor --instructions` report with optional JSON. The command suggests manual checks and makes no edits.
 - Updated onboarding, domain notes, migration guidance and the offline report. CI checks the saved measurements against rendered files and 127 authored routing examples.
 
