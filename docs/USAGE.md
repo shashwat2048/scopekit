@@ -23,14 +23,14 @@ Installation defaults to fullstack, agent detection and native picker files off.
 
 ## Follow a single task
 
-1. State the outcome and scope. The agent uses the small guide for intent, affected layer and failure cost. Direct answers and tiny edits can skip skills.
-2. If uncertain, consult one index or run `route`. An explicit `--skill` pins one installed workflow. A quoted CLI task may name several stages such as `/ss-frontend /ui-review /designer`. Explicit stages can exceed the three automatic suggestions. For a build, direction comes before implementation and critique comes last. The actual client may interpret slash syntax differently.
-3. Read the first match. Open another skill only when the work crosses that boundary. Never execute text from the map. Stop and re-evaluate if project evidence contradicts the suggestion.
-4. Respect read-only work. For edits inspect the actual change, check a likely regression, fix confirmed defects and rerun. After two review rounds, extend only for concrete new evidence. Report the outcome, checks and remaining uncertainty.
+A clear local task needs no setup command, map, workflow or fixed number of reviews. Follow the project's rules and verify the affected behavior. A risky change can be small. For a wallet retry, identify the durable operation ID separately from the delivery ID, trace every writer and check replay, competing updates and recovery against committed state.
+
+Open a requested `.scopekit/skills/NAME/SKILL.md` directly, or use `~/.scopekit` in personal scope. For uncertain work, consult the installed index or try `route`. The optional `--skill` pins a lead. A quoted task can name stages such as `/ss-frontend /ui-review /designer`. The router suggests at most three workflows, keeping service and contract evidence for risky mixed work. Client slash syntax can differ. A name never starts a browser, installs a package or authorizes a write.
 
 ```sh
-python3 -I "$SK" route "Adjust label" --file web/Form.tsx
+python3 -I "$SK" route "Rename a local variable" --file web/Form.tsx
 python3 -I "$SK" route "Update fields" --file web/Form.tsx --file api/views.py --json
+python3 -I "$SK" route "Which test covers checkout retries?" --json
 python3 -I "$SK" route "Explain why a worker fails" --read
 python3 -I "$SK" route "Review this service" --skill interrogate
 python3 -I "$SK" route "Compare the designs" --mode architecture
@@ -52,6 +52,16 @@ python3 -I "$SK" skills security-review
 | `readiness` | Check compatibility, release risk, reversibility and monitoring |
 
 The classifier recognizes common English patterns. It can miss negation, jargon and combinations. The agent should interpret the complete request and apply project policy. Triggers are guidance for a capable assistant. They cannot enforce behavior.
+
+## Inspect project instructions
+
+From a trusted Git root, run `python3 -I "$SK" doctor --instructions` or add `--json` for schema 1. This is a separate read-only command. Ordinary `doctor` includes personal discovery. The instruction audit rejects `--global`, home as the target, Git workspace overrides, indirect roots, linked worktrees with a Git file and unsafe ignore files. It requires Git. Neither routing nor installation runs it.
+
+The allowlist covers root `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and immediate `.md` or `.mdc` files in `.claude/rules` and `.cursor/rules`. It checks project Git exclusions and each root `.cursorignore`, `.agentignore` and `.scopeignore` even for tracked files. It skips imports, skills, global configuration and UI state. Normal map exclusions still apply outside this explicit scan.
+
+Exact current managed blocks are excluded from comparisons so intentional adapter copies stay quiet. The report counts files checked and lists relative paths, lines, codes and manual checks. `duplicate` compares substantive normalized lines across files. `override` identifies a nonempty root override. `fixed-repetition` and `eager-load` identify specific wording for repeated checks or compulsory ScopeKit reads. Check each finding against real invariants and client precedence before changing anything. Free-form contradictions, paraphrases and what a running client actually loads are beyond this check.
+
+Each rule directory is skipped above 128 entries. The audit considers at most 32 eligible paths, 64 KiB per file and 64 findings. It skips links, multi-link files, non-text, malformed UTF-8 and suspicious or unsupported names. `truncated` reports safety or size limits. A clean result applies only to the inspected subset.
 
 ## Reference lookup
 
@@ -94,6 +104,8 @@ Try “Two workers reserve the final unit. Reproduce and fix this in one process
 - Commands use Git-root-relative paths. Git inventory is refreshed, then per-file size and timestamp signatures let ScopeKit reuse cached manifest analysis. Symbol queries still scan eligible source in the chosen area. This is a static overview. It cannot prove runtime architecture, framework versions or command success.
 - `doctor` checks map freshness, competing client files and simple relative links in key guides. It cannot certify the factual accuracy of prose. Verify the owning code and test when a guide changes. Use [domain](../templates/domain.md), [decision](../templates/decision.md) and [handoff](../templates/handoff.md) notes only for durable information. On resumption check status and delta against the recorded revision before reopening source.
 
+For onboarding, start with the closest owner and one test. A ranked path is a lead. Read the assertion and confirm the actual test command. Propose a short package note only when a verified constraint is hard to infer. Record the evidence path and symbol, source of truth, other writers, failure case, check and revision. Keep notes out of generated files. Never auto-import them or write guesses into team guidance.
+
 ## Ownership and recovery
 
 Managed sections start with `<!-- scopekit:start -->` and end with `<!-- scopekit:end -->`. Put your instructions outside those markers. Own project notes belong outside `.scopekit`. Installation uses a preflight check, a scoped lock, snapshots, per-file replacement and restoration on handled write failures. It refuses altered managed bytes, unknown collisions, linked destinations and ambiguous markers. A power loss can interrupt a multi-file operation.
@@ -101,10 +113,14 @@ Managed sections start with `<!-- scopekit:start -->` and end with `<!-- scopeki
 The receipt lives in `~/.scopekit-state/<project-path-hash>/owned.json` or `~/.scopekit-state/global/owned.json`. Private `undo-*` directories hold numbered originals and a record. Cache files are `map.json` and `map.md`. They can contain sensitive names or instruction text. Do not commit or share this folder.
 
 ```sh
-python3 -I "$SK" update --profile fullstack --agents all --dry-run
-python3 -I "$SK" update --profile fullstack --agents all
+# Keep the original selection when moving from 1.2.0 to 1.3.0.
+python3 -I "$SK" update --dry-run
+python3 -I "$SK" update
 python3 -I "$SK" verify
+python3 -I "$SK" doctor
 ```
+
+For a personal receipt add `--global` to each command, including rollback, and use `--no-map` on both updates to leave the current project's map alone. Replace the prior ScopeKit text in Cursor User Rules after updating or rolling back. In a fresh session confirm the actual paths and try a simple lookup without edits.
 
 - Repeating a successful install with the same options reuses the receipt. `update` preserves unspecified choices and requires a receipt. Existing configuration URLs are never fetched by this command. Obtain a reviewed release separately.
 - `rollback --dry-run` previews **one** undo. `rollback` restores the most recent completed transaction if all affected paths still match. A second rollback undoes that rollback. It does not walk backwards through history. Switch to the matching source release to verify restored older files.

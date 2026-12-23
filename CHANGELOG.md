@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 · local candidate
+
+- Made specialist selection optional in every adapter. The guide is 83 words and the on-demand index lists installed workflows only. All 27 names, profiles and native options remain available.
+- Separated lookups from test writing, preserved read-only screenshot comparisons and expanded wallet, retry and competing-writer checks. Direct tasks skip map and UI discovery.
+- Added a bounded, project-only `doctor --instructions` report with optional JSON. The command suggests manual checks and makes no edits.
+- Updated onboarding, domain notes, migration guidance and the offline report. CI checks the saved measurements against rendered files and 127 authored routing examples.
+
 ## 1.2.0 · frontend design and verification
 
 - Added five focused references to the existing 27 workflows. Named requests now select composition, reference selection, screenshot implementation or a read-only UI audit.

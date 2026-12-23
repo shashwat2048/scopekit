@@ -176,7 +176,7 @@ class KitTests(unittest.TestCase):
     def test_corrupt_managed_content(self):
         self.cli('install','--agents','generic')
         guide=self.repo/'AGENTS.md'
-        guide.write_text(guide.read_text().replace('Select silently','Edited'))
+        guide.write_text(guide.read_text().replace('<!-- scopekit:start -->', '<!-- scopekit:start -->Edited'))
         for cmd in ('update','uninstall','verify','rollback'):
             self.cli(cmd,expect=1)
         self.assertIn('Edited',guide.read_text())

@@ -58,7 +58,9 @@ def parser():
     a=cmds.add_parser("skills",help="List or read bundled workflows")
     a.add_argument("name",nargs="?",choices=sorted(CARDS))
     a.add_argument("--profile",choices=list(PROFILES),default="fullstack")
-    command("doctor","Detect tools, overlap and stale map or documentation",True)
+    a=command("doctor","Detect tools, overlap and stale map or documentation",True)
+    a.add_argument("--instructions",action="store_true",help="Check project rules only, without reading personal rules")
+    a.add_argument("--json",action="store_true",help="JSON report for --instructions")
     a=command("map","Show a Git project overview and optionally refresh its cache")
     a.add_argument("--write",action="store_true")
     a.add_argument("--force",action="store_true",help="Rebuild private cache after preserving any manual notes")
@@ -115,7 +117,7 @@ def classify(args):
         names=bundle["skills"] if bundle is not None else list(CARDS)
         if not isinstance(names,list) or not names or not set(names)<=CARDS.keys():
             raise ValueError("Invalid bundle. Verify installation.")
-    decision=route(args.task,names,args.file,args.mode,args.skill,detected_stack(args.target))
+    decision=route(args.task,names,args.file,args.mode,args.skill,lambda: detected_stack(args.target))
     frontend.local_guides(decision,args.target,args.file,names)
     if args.json:
         print(json.dumps(decision,indent=2))
@@ -221,6 +223,20 @@ def main():
         return subprocess.call([sys.executable,"-I",str(ROOT/"web_audit.py"),*sys.argv[2:]])
     args=parser().parse_args()
     if not 1<=getattr(args,"limit",1)<=100: raise ValueError("--limit must be 1 to 100")
+    if args.cmd=="doctor" and args.instructions:
+        if args.shared: raise ValueError("--instructions cannot be combined with --global")
+        from engine.instructions import audit
+        report=audit(args.target)
+        if args.json:
+            print(json.dumps(report,indent=2))
+        else:
+            print(report["files_checked"],"project files checked. Possible issues for manual review.")
+            for f in report["findings"]:
+                other = f" (also {f['other_path']}:{f['other_line']})" if "other_path" in f else ""
+                print(f"{f['path']}:{f['line']} {f['code']}{other} · {f['check']}")
+            if report["truncated"]: print("Limited coverage. Some inputs or findings were skipped.")
+        return
+    if args.cmd=="doctor" and args.json: raise ValueError("doctor --json requires --instructions")
     if hasattr(args,"target"): args.target=project_root(args.target)
     if args.cmd=="route": return classify(args)
     if args.cmd=="doctor": return diagnose(args)

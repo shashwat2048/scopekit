@@ -41,7 +41,7 @@ class Edges(unittest.TestCase):
         self.assertFalse(any(b'../designer/' in v for v in files.values()))
         self.assertNotIn("movement",guide(["designer"],".scopekit"))
         for name in PROFILES:
-            self.assertLess(len(guide(select(name),"~/.scopekit").encode()),2400)
+            self.assertLessEqual(len(guide(select(name),"~/.scopekit").encode()),800)
 
     def test_precedence(self):
         self.assertTrue(route("fix the issue",mode="audit")["read_only"])

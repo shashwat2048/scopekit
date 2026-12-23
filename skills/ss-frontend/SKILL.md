@@ -3,7 +3,7 @@ name: ss-frontend
 description: Design, build and critique web UI. Use for existing-site redesigns, editable Figma screens, React, Next.js, Tailwind, Astryx, shadcn/ui, Hairline and visual polish.
 ---
 
-**Scope** — ScopeKit 1.2 · Own the requested frontend outcome. Skip when a backend-only task has no UI impact. Read instructions relative to this file. A direct invocation works without a CLI.
+**Scope** — ScopeKit 1.3 · Own the requested frontend outcome. Skip when a backend-only task has no UI impact. Read instructions relative to this file. A direct invocation works without a CLI.
 
 ## Decide what is owed
 

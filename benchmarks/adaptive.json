@@ -1,0 +1,18 @@
+[
+ ["Rename a local variable from tmp to subtotal", [], [], "low", false, []],
+ ["Explain what this helper returns", [], [], "normal", true, []],
+ ["/how explain this function", [], ["how"], "normal", true, []],
+ ["Walk me through the API call chain", [], ["how"], "normal", true, []],
+ ["Locate the test covering webhook retries", [], ["repo-map"], "high", true, []],
+ ["Which test asserts the checkout failure?", [], ["repo-map"], "normal", true, []],
+ ["Find checkout retry coverage and add a regression test", [], ["verification","backend-systems"], "high", false, []],
+ ["Review only. The wallet drops twice when processing a retried job", [], ["ss-review","backend-systems"], "high", true, []],
+ ["Redelivery deducted account credits twice. Investigate only.", [], ["diagnose","backend-systems"], "high", true, []],
+ ["Fix spelling in the work-life balance label", [], [], "low", false, []],
+ ["Correct punctuation", ["services/wallet/worker.py"], ["backend-systems"], "high", false, []],
+ ["Review only. Implement this screenshot using Image to Code", [], ["ui-review","ss-frontend"], "normal", true, ["image-to-code"]],
+ ["/designer fix double charges in the UI and API", [], ["designer","backend-systems","ss-fullstack"], "high", false, []],
+ ["Review a billing race and do not fix it", [], ["ss-review","backend-systems"], "high", true, []],
+ ["Fix a one-word copy error on the homepage", [], [], "low", false, []],
+ ["Design only. Redesign all pages in Figma and preserve the text", [], ["ss-frontend"], "normal", true, ["figma","preserve"]]
+]

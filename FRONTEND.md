@@ -35,10 +35,10 @@ python3 -I "$SK" doctor
 python3 -I "$SK" doctor --global
 ```
 
-- **Already on ScopeKit 1.0.0 or 1.1.0** with a matching local receipt for this project? Run `python3 -I "$SK" update --dry-run`. Review the paths. Then run `python3 -I "$SK" update` and `python3 -I "$SK" verify`. Recheck `doctor`. A previous custom profile keeps its selections. Include `--profile fullstack` on both update commands if you want all workflows.
+- **Already on ScopeKit 1.0.0, 1.1.0 or 1.2.0** with a matching local receipt for this project? Run `python3 -I "$SK" update --dry-run`. Review the paths. Then run `python3 -I "$SK" update` and `python3 -I "$SK" verify`. Recheck `doctor`. A previous custom profile keeps its selections. Include `--profile fullstack` on both update commands if you want all workflows.
 - **Personal receipt only?** Use `update --global --no-map --dry-run`, then `update --global --no-map` and `verify --global` with the same CLI. Refresh only the previous ScopeKit portion of Cursor User Rules with the generated `~/.scopekit/CURSOR.md`. Inside a project, refresh its private map with `map --write` if needed.
 - **Previous Devkit or duplicate picker?** A slash name alone cannot identify the loaded copy. Do not overwrite personal rules or delete links. Check the paths in `doctor`, including `.agents/skills`, `.cursor/skills` and `.claude/skills`. A bundle without a local receipt might be maintained by your team. Try the trusted extracted `skills/ss-frontend/SKILL.md` directly for a single task. For a new project install, follow [Quick start](README.md#quick-start) after checking conflicts. Native wrappers are optional and disabled by default.
-- **After an upgrade** keep one trusted CLI at the path used by your guide, normally `~/scopekit/kit.py`, or explicitly supply the new path when asking for CLI commands. Start a fresh chat and ask the client to show the exact file it used and locate `references/preserve.md`. The new skill identifies itself as ScopeKit 1.2. A CLI result cannot confirm client precedence.
+- **After an upgrade** keep one trusted CLI at the path used by your guide, normally `~/scopekit/kit.py`, or explicitly supply the new path when asking for CLI commands. Start a fresh chat and ask the client to show the exact file it used and locate `references/preserve.md`. The new skill identifies itself as ScopeKit 1.3. A CLI result cannot confirm client precedence.
 
 ## Choose a workflow
 

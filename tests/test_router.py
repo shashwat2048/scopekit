@@ -1,11 +1,12 @@
 from pathlib import Path
 import json
+import re
 import sys
 import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from engine.router import route
-from engine.skills import CARDS,PROFILES,select,guide
+from engine.skills import CARDS,PROFILES,select,guide,index,load
 
 class Routes(unittest.TestCase):
     def test_decision_table(self):
@@ -37,12 +38,30 @@ class Routes(unittest.TestCase):
         with self.assertRaises(ValueError): route("  ")
 
     def test_core_budget(self):
-        text=guide(sorted(CARDS),"~/.scopekit")
-        self.assertLess(len(text.encode()),2400)
-        self.assertLess(len(text.split()),350)
-        self.assertTrue(all(k in text for k in CARDS))
-        self.assertNotIn("@KIT@",text)
-        self.assertNotIn("@ROUTES@",text)
+        from engine.install import render
+        for names in [*PROFILES.values(), {"designer", "why"}, *({n} for n in CARDS)]:
+            for shared, prefix in ((False, ".scopekit"), (True, "~/.scopekit")):
+                text = guide(names, prefix)
+                self.assertLessEqual(len(text.encode()), 800)
+                self.assertLessEqual(len(text.split()), 100)
+                self.assertIn(prefix+"/INDEX.md", text)
+                self.assertIn(prefix+"/skills/NAME/SKILL.md", text)
+                listing = index(names)
+                self.assertNotRegex(text + listing, r"@[A-Z]+@")
+                self.assertLess(len((text+listing).encode()), 2264)
+                pattern = re.search(r"Open (\S+) relative to this index", listing)[1]
+                listed = re.findall(r"^- ([\w-]+) — .+", listing, re.M)
+                self.assertCountEqual(listed, names)
+                files, _ = render(dict(skills=sorted(names), agents=["generic"], native="off"), shared)
+                self.assertEqual(files[".scopekit/INDEX.md"], listing.encode())
+                for name in listed:
+                    path = pattern.replace("NAME", name)
+                    self.assertEqual(path, f"skills/{name}/SKILL.md")
+                    body = load(name)
+                    if name == "ui-review" and "designer" not in names:
+                        body = body.replace("Use the [designer checklist](../designer/craft.md) for relevant screens. ", "")
+                    self.assertEqual(files[".scopekit/"+path], body.encode())
+                    self.assertEqual(route("help", names, manual=name)["skills"], [name])
 
 
 class Resources(unittest.TestCase):

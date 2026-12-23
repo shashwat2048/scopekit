@@ -22,6 +22,8 @@ PROJECT = dict.fromkeys(AGENTS, "AGENTS.md")
 PROJECT.update(claude=".claude/rules/scopekit.md",copilot=".github/copilot-instructions.md",gemini="GEMINI.md")
 START = b'<!-- scopekit:start -->'
 END = b'<!-- scopekit:end -->'
+POINTER = ("Respect scope, rules and secrets. Keep inquiries read-only. Check invariants and failure paths "
+           "for money, retries, access and schemas. Read .scopekit/CORE.md only if needed and not loaded.\n")
 MAX = 4_000_000
 
 def csv(value):
@@ -111,6 +113,9 @@ def atomic(path, old, data, mode=None):
     finally:
         if os.path.exists(tmp): os.unlink(tmp)
 
+def managed_block(text):
+    return START+b"\n"+text.encode()+END
+
 def render(conf, shared):
     prefix="~/.scopekit" if shared else ".scopekit"
     files={}
@@ -145,10 +150,9 @@ def render(conf, shared):
     for target in sorted(hooks):
         text=core
         if not shared and target!="AGENTS.md" and "AGENTS.md" in hooks:
-            text=("If ScopeKit guidance is already present, do not reload it. Otherwise for nontrivial tasks "
-                  "read .scopekit/CORE.md once, then only the relevant local workflow. Preserve user and project constraints.\n")
+            text=POINTER
         if target.startswith(".scopekit/"): files[target]=text.encode()
-        else: blocks[target]=START+b"\n"+text.encode()+END
+        else: blocks[target]=managed_block(text)
     return files,blocks
 
 def block_parts(data, expected, key):

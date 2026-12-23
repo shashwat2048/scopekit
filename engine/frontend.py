@@ -133,7 +133,7 @@ def package_evidence(target, paths, recipes=True):
     return found,evidence
 
 def local_guides(result, target, paths, names):
-    if result['mode']=='quick':
+    if not result['skills'] or result['mode']=='quick':
         return
     if not set(result['skills']).intersection({'designer','ss-frontend','ui-review','design-library','ss-fullstack'}):
         return
@@ -143,6 +143,8 @@ def local_guides(result, target, paths, names):
         result['reasons'].append('local UI evidence unavailable')
         return
     result['reasons'].extend(evidence)
+    if found:
+        result['checks'].append('Prefer a matching local primitive. Confirm imports on the owning screen.')
     if len(found)>1 or (found and set(result['guides']) & ({'shadcn','astryx'} - set(found))):
         result['checks'].append('Multiple UI systems. Check the owning screen and its imports before mixing libraries.')
     if len(found)==1 and not set(result['guides']).intersection({'astryx','shadcn'}):

@@ -43,12 +43,12 @@ PROFILES = {
 }
 GROUPS = [
     ("Explain, rationale, teach", "how why teach"),
-    ("Brief, plan, structure", "sharpen plan architect"),
-    ("Failure, regression, speed", "diagnose tdd performance"),
-    ("API, web UI or Figma, both", "backend-systems ss-frontend ss-fullstack"),
+    ("Rewrite a brief, plan, system design", "sharpen plan architect"),
+    ("Isolate a failure, test first, speed", "diagnose tdd performance"),
+    ("API or worker, web UI or Figma, client and server contract", "backend-systems ss-frontend ss-fullstack"),
     ("Art direction, motion, UI library choice", "designer animator design-library"),
     ("Diagram, sprite, visual critique", "visualize sprite-stacking ui-review"),
-    ("Diff, adversarial, access review", "ss-review interrogate security-review"),
+    ("Review a diff, challenge assumptions, access review", "ss-review interrogate security-review"),
     ("Navigate, refactor, test, ship", "repo-map maintenance verification delivery"),
     ("Technical writing, prose edit", "docs unslop"),
 ]
@@ -65,18 +65,17 @@ def select(profile, requested=()):
     return sorted(names)
 
 def guide(names, base):
-    lines = []
-    for label, keys in GROUPS:
-        pairs = [(hint, key) for hint, key in zip(label.split(", "), keys.split()) if key in names]
-        if pairs:
-            labels, selected = zip(*pairs)
-            lines.append("- " + ", ".join(labels) + " → " + ", ".join(selected))
-    return (ROOT/"core/guide.md").read_text(encoding="utf-8").replace("@KIT@", base).replace("@ROUTES@", "\n".join(lines))
+    # Keep the public signature. Only the optional index varies by profile.
+    return (ROOT/"core/guide.md").read_text(encoding="utf-8").replace("@KIT@", base)
 
 def index(names):
-    return "# Select one workflow\n\n" + "".join(
-        f"- [{name}](skills/{name}/SKILL.md) — {CARDS[name][0]}. Skip when {CARDS[name][1]}.\n"
-        for name in sorted(names))
+    selected = set(names)
+    lines = ["# Optional workflows", "", "Open skills/NAME/SKILL.md relative to this index.", ""]
+    for labels, keys in GROUPS:
+        for cue, name in zip(labels.split(", "), keys.split(), strict=True):
+            if name in selected:
+                lines.append(f"- {name} — {cue}")
+    return "\n".join(lines) + "\n"
 
 def load(name):
     if name not in CARDS:

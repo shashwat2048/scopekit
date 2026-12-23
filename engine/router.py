@@ -7,6 +7,25 @@ MODES = ("quick", "standard", "investigation", "architecture", "design", "debugg
 MODE_DEFAULT = {"architecture":"architect","design":"designer","debugging":"diagnose",
                 "audit":"ss-review","investigation":"how","readiness":"delivery"}
 
+MONEY = (r"wallets?|payments?|billing|ledger|refund\w*|charg(?:e[ds]?|ing)|debit\w*|"
+         r"finance|monetary|money|settlement\w*|credits?|credit(?:ed|ing)|deduct\w*")
+REPLAY = r"retr(?:y(?:ing)?|ies|ied)|redeliver\w*|replay\w*|idempoten\w*"
+CHANGE = (r"add|write|modify|change|edit|update|replace|rename|refactor|fix|patch|correct|"
+          r"repair|resolve|implement|create|build|extend|remove|delete|apply|improve|address|remediate")
+FOLLOWUP = re.compile(r"(?:\b(?:and|then|also|please)\s+|[,;.]\s*)(?:also |then )?(?:"+CHANGE+r")\b")
+
+
+def direct_result(reason, readonly, high=False, lookup=False, names=()):
+    """A location or a local answer needs no layer or design discovery."""
+    checks = ["Read only. Cite evidence and gaps." if readonly else "Verify the affected behavior."]
+    if lookup:
+        checks.append("Confirm the owning symbol and actual test assertions before inferring coverage.")
+    return dict(mode="investigation" if readonly else "quick",
+                risk="high" if high else "normal" if readonly else "low",
+                read_only=readonly, skills=["repo-map"] if lookup and "repo-map" in names else [],
+                reasons=[reason], checks=checks, guides=[], resources=[])
+
+
 def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     names = set(CARDS if names is None else names)
     t = task.lower().strip()
@@ -32,7 +51,8 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     t, hints = references(t)
     recipes,visual_tools,figma,visual = signals(t)
     sensitive = has(r"permissions?|passwords?|secrets?|security|authentication|auth|authorization|oauth|tenant|access control|roles?|login|csrf|session (?:cookie|token|fixation|store)|privacy|token leak")
-    data = has(r"concurren\w*|race(?:s| condition)?|charge\w*|debit\w*|finance|monetary|payments?|money|billing|ledger|refunds?|retry|retries|idempoten\w*|settlement\w*|webhooks?|duplicate (?:event|order|write|job)s?|deadlocks?|migration\w*|schema|backfill|transaction\w*|data loss|oversell\w*")
+    money = has(MONEY) or bool(re.search(r"(?:^|[/ ._-])(?:"+MONEY+r")(?=[/ ._-]|$)", f))
+    data = money or has(REPLAY) or has(r"concurren\w*|race(?:s| condition)?|charge\w*|webhooks?|duplicate (?:event|order|write|job)s?|deadlocks?|migration\w*|schema|backfill|transaction\w*|data loss|oversell\w*")
     destructive = has(r"destructive|drop table|delete (?:all|data)|production|deploy\w*|rollout|rollback")
     pathrisk = bool(re.search(r"(?:^|[/ ._-])(migrations?|billing|payments?|auth|permissions|secrets|ledger|security)(?:[/ ._-]|$)", f))
     high = data or sensitive or destructive or pathrisk
@@ -44,15 +64,24 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     both = has(r"full[ -]?stack|end.to.end|across (?:both|layers)|wire .* to .*api") or (ui and be)
     context = "ss-fullstack" if both else "ss-frontend" if ui else "backend-systems" if be or data or pathrisk else None
     review = has(r"review|audit|critique|check (?:the )?diff|look for gaps|inspect (?:this |the )?(?:diff|pr)|roast|assess")
-    repair = has(r"add|polish|restyle|refresh|revamp|unslop|make|update|build|design and implement|fix|resolve|patch|correct|remediate|implement|repair|apply|make changes|build|create|improve|redesign")
+    followup = bool(FOLLOWUP.search(t))
+    inquiry = has(r"^(?:please )?(?:explain|what (?:does|is)|why|how (?:does|is)|check (?:if|whether)|can (?:this|these|two)|find (?:out|whether|the cause))")
+    lookup = has(r"^(?:please )?(?:find|locate|show me|point me to|where (?:is|are|do|does|can)|which (?:file|test|spec|module|function|class)s?)")
+    lookup = lookup and not (followup or review or inquiry or has(r"root cause|diagnose|investigate|why|how to|security issues?"))
+    # A content lock limits a requested redesign. A prohibition on edits limits the whole task.
+    scope_text = t
+    if ui and has(r"redesign|restyle|build|implement|create"):
+        scope_text = re.sub(r"\b(?:do not|don.t) (?:change|edit|rewrite) (?:the )?(?:copy|content|text|wording)\b", "", t)
+    prohibited = re.search(r"\b(?:do not|don.t|never) (?:\w+ )?(?:"+CHANGE+r")\b", scope_text)
+    readonly = bool(prohibited or mode=="audit" or lookup or (inquiry and not followup) or has(
+        r"read[ -]?only|change nothing|make no changes|no (?:code |file )?(?:edits?|changes?|writes?|implementation)|"
+        r"(?:review|design|plan|analysis|explain|audit|investigate|investigation|lookup|explanation)[ -]only|"
+        r"without (?:edits|editing|changing|modifying)|leave .{0,32}unchanged|"
+        r"how (?:can|do|should|would|could) (?:i|we)|explain (?:to me )?how to|(?:suggest|propose) (?:a |the )?fix"))
+    repair = has(CHANGE+r"|polish|restyle|refresh|revamp|unslop|make|redesign")
     if review:
-        repair = bool(re.search(r"\b(?:and|then|also|please)\s+(?:also\s+)?(?:fix|resolve|repair|correct|apply|implement|patch|address|improve|redesign|remediate)\b|^(?:fix|implement|repair|resolve|patch)\b", t))
-    readonly = has(r"read[ -]?only|no (?:code |file )?(?:edits?|changes?|writes?|implementation)|(?:do not|don.t|never) (?:edit|write|change|modify|fix|implement)|(?:review|design|plan|analysis|explain|audit) only|without (?:edits|editing|changing|modifying)")
-    if has(r"how (?:can|do|should|would|could) (?:i|we)|explain (?:to me )?how to|suggest (?:a |the )?fix|propose (?:a |the )?fix"):
-        readonly = True
-        repair = False
-    if mode == "audit":
-        readonly = True
+        repair = has(r"^(?:fix|implement|repair|resolve|patch)")
+    repair = not readonly and (followup or repair)
     bug = has(r"race conditions?|debug\w*|crash\w*|root cause|diagnos\w*|investigat\w*|broken|flak\w*|wrong|regression|fails?|failing|bug|exception|error|incorrect|freezes?|double[ -]charg\w*|(?:repeated|duplicate) (?:payment|charge|debit|write|message|event|order|job)s?|twice|sometimes|intermittent\w*|doesn.t work|not working|404|500")
     if ui and not has(r"investigate|debug|crash\w*|fix|fail\w*|broken|regression|exception|incorrect|wrong|bug|not working|error when|diagnose"):
         # Error, 404 and 500 are also valid names for states the user wants to build.
@@ -76,11 +105,23 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     all_pages = has(r"(?:all|every|each)(?: the| website| site| existing)* (?:pages?|routes?|screens?)|multi.page|site.wide|entire (?:site|website)")
     docs = has(r"readme|handoff|hand.off|changelog|documentation|write (?:the )?docs|document (?:the |this )?\w+")
     explicit_read = has(r"explain|teach|walk me through|why|how (?:does|can|do|should|would|could)|investigate|diagnose|what causes|what changed|trace|analyze|analyse|summari[zs]e")
+    simple_answer = re.fullmatch(r"^(?:please )?(?:explain (?:what )?|what does )(?:this |the )(?:function|helper|method|line|snippet)(?: (?:does|do|returns?|means?))?[?.!]*", t)
+    local = has(r"rename (?:a |the |this )?local (?:variable|var|identifier)")
+    copy = has(r"one[ -]word (?:copy|text|label)|(?:change|fix|replace) (?:a |the )?(?:single |one )word")
+    if not manual and mode in (None, "quick", "investigation"):
+        if lookup:
+            return direct_result("locate existing evidence", True, high, True, names)
+        if simple_answer and not high:
+            return direct_result("local explanation", True)
+        if (local or copy) and not (followup or high or review or both or explicit_read or
+                                    plan or architecture or motion or perf or ship or (bug and not copy)
+                                    or has(r"across|public|exported|refactor|redesign|rewrite")) and not mode:
+            return direct_result("isolated low-risk edit", readonly)
     # A resource supplies guidance, never write permission or a tool invocation.
     owners = list(dict.fromkeys(REFERENCES[key][1] for key in hints))
     if review and "ss-frontend" in owners and has(r"(?:build|implement|create) .+ (?:and|then) (?:review|critique|audit)"):
-        repair = True
         if not readonly:
+            repair = True
             review = False
     if hints and not repair:
         readonly = True
@@ -94,7 +135,8 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         m, main = choose("investigation","sharpen","prompt refinement only")
     elif has(r"interrogate|adversarial review|challenge this|stress.test this design"):
         m, main = choose("audit","interrogate","evidence challenge")
-    elif tiny and not (high or review or bug or both or explicit_read or plan or architecture or motion or perf or ship or has(r"and (?:add|implement|build|create|fix|refactor|change)")):
+    elif tiny and not (followup or high or review or bug or both or explicit_read or plan or
+                       architecture or motion or perf or ship or has(r"implement|redesign|build|create")):
         m, main = choose("quick",None,"isolated low-risk edit")
     elif has(r"teach|help me understand"):
         m, main = choose("investigation","teach","learning request")
@@ -120,6 +162,8 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         m, main = choose("debugging","tdd","executable reproduction")
     elif perf and not motion:
         m, main = choose("debugging","performance","performance symptom or comparison")
+    elif has(r"(?:write|add|create) (?:a |the |new )*(?:regression )?tests?") and not has(r"fix|repair|debug"):
+        m, main = choose("standard","verification","test design")
     elif bug:
         m, main = choose("debugging","diagnose","isolate the failure")
     elif architecture:
@@ -152,6 +196,9 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         m, main = choose("design","designer","design direction")
     else:
         if not context and stack:
+            # A cached map is only a tie-breaker for an otherwise ambiguous task.
+            if callable(stack):
+                stack = stack()
             context = {"Frontend":"ss-frontend","Backend":"backend-systems"}.get(stack)
         m, main = choose("standard",context, "affected layer" if context else "use project conventions")
     if mode and not manual:
@@ -179,8 +226,10 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         else: unavailable.append(key)
     add(main)
     if m!="quick" and main not in {"sharpen","teach","why","how","repo-map","unslop","docs"}:
+        if data or pathrisk:
+            add("backend-systems")
+            if both: add("ss-fullstack")
         if sensitive: add("security-review")
-        if high and (data or pathrisk) and context!="backend-systems" and (both or not ui_critique): add("backend-systems")
         if main=="designer":
             if (repair or has(r"redesign")) and not readonly: add("ss-frontend")
             if motion: add("animator")
@@ -188,19 +237,19 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
             if art: add("designer")
             if perf: add("performance")
         elif main=="sprite-stacking": add("animator")
-        elif main not in ("design-library","visualize","ui-review") and context:
+        elif main not in ("design-library","visualize","ui-review") and context and (main!="verification" or both):
             add(context)
         if main=="diagnose" and repair and not readonly: add("tdd")
-        if main not in ("ss-fullstack","ss-frontend","backend-systems") and not picks and not readonly: add("verification")
+        if main and main not in ("ss-fullstack","ss-frontend","backend-systems") and not picks and not readonly: add("verification")
         if main=="ss-fullstack" and art: add("designer")
         if high and not picks: add("ss-review")
     if manual:
         picks = requested.copy()
-        if both and (data or pathrisk):
+        if (both and (data or pathrisk)) or (money and main in {"designer","ss-frontend","animator","ui-review","design-library"}):
             # Preserve the named lead and reserve space for the service and contract.
             picks = picks[:1]
             add("backend-systems")
-            add("ss-fullstack")
+            if both: add("ss-fullstack")
             for key in requested:
                 add(key)
         # A critique of requested implementation is a final step, unless explicitly read-only.
@@ -214,6 +263,8 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         add("ui-review")
     elif main=="ss-frontend" and "hairline" in recipes:
         add("animator")
+    if readonly and review and "image-to-code" in hints:
+        add("ss-frontend")
     if owners and m!="quick" and (main in owners or manual) and not (both or high):
         for owner in owners:
             add(owner)
@@ -244,11 +295,14 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         checks[0]="Verify the requested Figma deliverable. Edit application files only when requested."
     if high:
         checks.append("Check the invariant, denied or duplicate paths, rollback and blast radius.")
+    if money:
+        checks.append("Trace all writers by durable operation ID, distinct from delivery ID. "
+                      "Check replay, competing writes, committed effects and recovery after failure.")
     if both: checks.append("Compare success and error payloads on client and server.")
-    if (ui or m=="design") and m!="quick": checks.append("Check rendered states, keyboard and narrow widths.")
+    if (ui or m=="design") and m!="quick" and main!="verification": checks.append("Check rendered states, keyboard and narrow widths.")
     if motion: checks.append("Check motion budget and the reduced-motion alternative.")
     if m!="quick" and ui:
-        if all_pages: checks.append("Inventory each source route, then reconcile every destination frame or page.")
+        if all_pages: checks.append("Inventory each source route. Compare content, links, assets and interactions on every destination frame or page.")
         if content_lock: checks.append("Preserve exact copy, labels, claims and links. Compare against source.")
         if figma and readonly: checks.append("Inspect existing Figma evidence. Do not edit the file.")
         if figma and not readonly: checks.append("Check Figma write access and output scope. Verify editable frames and return real links or state the blocker.")

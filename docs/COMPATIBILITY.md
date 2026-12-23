@@ -4,7 +4,7 @@ The installer targets standard user directories and ordinary repository roots. *
 
 | Target | Project instruction | Personal instruction under home | Support and evidence |
 | --- | --- | --- | --- |
-| Local Python CLI | `.scopekit/` | `.scopekit/` | Local macOS file operations exercised in 1.2.0. Earlier releases also tested Linux. See [verification](../VERIFICATION.md) |
+| Local Python CLI | `.scopekit/` | `.scopekit/` | Local macOS file operations exercised in 1.3.0. Earlier releases also tested Linux. See [verification](../VERIFICATION.md) |
 | [Cursor](https://cursor.com/docs/context/skills) | `AGENTS.md` | `.scopekit/CURSOR.md` copied manually to User Rules | Partial. Existing Cursor rules remain in place. Check [rules](https://docs.grok.com/build/agents-window/rules) in your build |
 | [OpenAI Codex](https://developers.openai.com/codex/guides/agents-md/) | `AGENTS.md` | `.codex/AGENTS.md` | Partial. Root and home overrides can shadow these files. Nested instructions and byte limits matter |
 | [Claude Code](https://code.claude.com/docs/en/memory) | `.claude/rules/scopekit.md` | `.claude/rules/scopekit.md` | Partial. Uses a named rule alongside existing CLAUDE.md files. Check imports and any AGENTS fallback |
@@ -15,9 +15,9 @@ The installer targets standard user directories and ordinary repository roots. *
 
 ## One source per scope
 
-Selecting several project agents shares one AGENTS block wherever applicable. The Claude, Gemini and Copilot adapters become short conditional pointers to the same `.scopekit/CORE.md` when the common block is present. Otherwise each requested client gets the compact guide directly. No client needs to preload every workflow. Personal adapters live in separate client locations.
+Selecting several project agents shares one AGENTS block wherever applicable. The Claude, Gemini and Copilot adapters become short conditional pointers to the same `.scopekit/CORE.md` when the common block is present. Each pointer preserves scope and failure checks even if the shared guide is shadowed. It suggests reading CORE only when needed and absent. A Claude-only project gets the compact guide directly, as do other clients without a shared block. No client needs to preload every workflow. Personal adapters live in separate client locations.
 
-Version 1.2.0 keeps the same adapter markers, 27 workflows and profile membership. The optional references live under their owning workflow and travel with native wrappers through the existing relative instructions. Preview `update --dry-run` in the original scope. Keep custom subsets by omitting profile, skills, native and agent flags. No browser, design account or additional runtime is required for routing.
+Version 1.3.0 keeps the same adapter markers, 27 workflows and profile membership. The optional references live under their owning workflow and travel with native wrappers through the existing relative instructions. Preview `update --dry-run` in the original scope. Keep custom subsets by omitting profile, skills, native and agent flags. No browser, design account or additional runtime is required for routing.
 
 Check nested guidance from the project root down to the file being changed. An existing import or higher-priority override can still duplicate or suppress instructions. If both scopes exist, prefer the project copy. Avoid installing both scopes for the same client unless you have checked its resolved context. ScopeKit cannot see rules stored in a client UI.
 
@@ -40,4 +40,4 @@ python3 -I "$SK" update --native claude --dry-run
 
 ## Five-minute client acceptance test
 
-Start a fresh trusted chat in a disposable project. Ask for the instruction source and one chosen workflow, with no edits. A spelling correction should require none. A duplicate retry should identify a durable invariant. A design-only request should avoid edits. Confirm nested rules still apply. If using native discovery, check that one entry resolves the actual body. Record the client, version, scope, selected file and result before claiming compatibility.
+Start a fresh trusted chat in a disposable project. Ask which instructions actually loaded and where they came from, with no edits. Check for duplicate imports. For personal Cursor use, replace the previous pasted ScopeKit rule after an update or rollback. A spelling correction should require none. A duplicate retry should identify a durable invariant. A design-only request should avoid edits. Confirm nested rules still apply. If using native discovery, check that one entry resolves the actual body. Record the client, version, scope, selected file and result before claiming compatibility.

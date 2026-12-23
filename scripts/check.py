@@ -13,7 +13,7 @@ from engine.install import render
 
 IGNORE={'.git','dist','.venv','__pycache__','benchmark-private','.scopekit-state','node_modules'}
 REQUIRED="""README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md NOTICE.md AGENTS.md
-SOURCE PSTACK-LICENSE.txt kit.py web_audit.py VERIFICATION.md prompts/SETUP.md
+SOURCE PSTACK-LICENSE.txt engine/instructions.py benchmarks/adaptive.json kit.py web_audit.py VERIFICATION.md prompts/SETUP.md
 .github/workflows/ci.yml docs/COMPATIBILITY.md benchmarks/offline.json""".split()
 def need(condition,reason):
     if not condition: raise ValueError(reason)
@@ -34,7 +34,7 @@ def check():
     names = {x.parent.name for x in (ROOT/"skills").glob("*/SKILL.md")}
     need(names==set(CARDS)==PROFILES["fullstack"],"Registry mismatch")
     groups = [item for _,items in GROUPS for item in items.split()]
-    need(sorted(groups)==sorted(names),"Core hints must cover each skill once")
+    need(sorted(groups)==sorted(names),"Index hints must cover each skill once")
     for label,keys in GROUPS:
         need(len(label.split(", "))==len(keys.split()),"Unmatched guide labels")
     for name in names:
@@ -46,17 +46,21 @@ def check():
     stats=json.loads((ROOT/'benchmarks/offline.json').read_text(encoding='utf8'))
     for profile,nameset in PROFILES.items():
         personal=guide(sorted(nameset),"~/.scopekit")
-        need(len(personal.encode())<2400 and len(personal.split())<350,"Personal context budget exceeded")
+        need(len(personal.encode())<=800 and len(personal.split())<=100,"Personal context budget exceeded")
         need(len(personal.encode())==stats["personal_profiles"][profile]["bytes"],"Stale personal guide measurement")
         core=guide(sorted(nameset),".scopekit")
-        need(len(core.encode())<2400 and len(core.split())<350,"Context budget exceeded")
+        need(len(core.encode())<=800 and len(core.split())<=100,"Context budget exceeded")
         need(len(core.encode())==stats["profiles"][profile]["bytes"],"Rebuild benchmarks/offline.json")
         files,blocks=render(dict(skills=sorted(nameset),agents=["cursor","codex","claude","copilot","gemini","windsurf"],native="off"),False)
+        listing = files['.scopekit/INDEX.md']
+        need(len(listing) + len(personal.encode()) < 2264, "Core plus index budget exceeded")
+        need(len(listing) == stats["discovery"][profile]["index"]["bytes"], "Stale index measurement")
         need(len(blocks)==4 and files['.scopekit/CORE.md']==core.encode(),"Adapter rendering mismatch")
     need(sum(len(load(n).encode()) for n in names)==stats["all_workflow_bodies"]["bytes"],"Stale skill measurement")
     need(len(json.loads((ROOT/"benchmarks/routes.json").read_text(encoding="utf8")))==stats["route_checks"]["total"],"Update route report")
     need(len(json.loads((ROOT/"benchmarks/frontend.json").read_text(encoding="utf8")))==stats["frontend_checks"]["total"],"Update frontend report")
     need(len(json.loads((ROOT/"benchmarks/resources.json").read_text(encoding="utf8")))==stats["resource_checks"]["total"],"Update resource report")
+    need(len(json.loads((ROOT/"benchmarks/adaptive.json").read_text(encoding="utf8")))==stats["adaptive_checks"]["total"],"Update adaptive report")
     source=(ROOT/'SOURCE').read_text(encoding='utf8').strip()
     need(re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+\.git',source),'Bad source URL')
     for key,n in (("README.md",1),("prompts/SETUP.md",7)):

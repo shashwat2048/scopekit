@@ -1,47 +1,51 @@
 {
   "profiles": {
     "minimal": {
-      "bytes": 1744,
-      "words": 252,
-      "characters": 1738
+      "bytes": 598,
+      "words": 83,
+      "characters": 598
     },
     "frontend": {
-      "bytes": 2222,
-      "words": 316,
-      "characters": 2204
+      "bytes": 598,
+      "words": 83,
+      "characters": 598
     },
     "backend": {
-      "bytes": 2055,
-      "words": 293,
-      "characters": 2041
+      "bytes": 598,
+      "words": 83,
+      "characters": 598
     },
     "fullstack": {
-      "bytes": 2264,
-      "words": 320,
-      "characters": 2246
+      "bytes": 598,
+      "words": 83,
+      "characters": 598
     }
   },
   "personal_profiles": {
     "minimal": {
-      "bytes": 1748,
-      "words": 252,
-      "characters": 1742
+      "bytes": 602,
+      "words": 83,
+      "characters": 602
     },
     "frontend": {
-      "bytes": 2226,
-      "words": 316,
-      "characters": 2208
+      "bytes": 602,
+      "words": 83,
+      "characters": 602
     },
     "backend": {
-      "bytes": 2059,
-      "words": 293,
-      "characters": 2045
+      "bytes": 602,
+      "words": 83,
+      "characters": 602
     },
     "fullstack": {
-      "bytes": 2268,
-      "words": 320,
-      "characters": 2250
+      "bytes": 602,
+      "words": 83,
+      "characters": 602
     }
+  },
+  "adaptive_checks": {
+    "passed": 16,
+    "total": 16
   },
   "resource_checks": {
     "passed": 23,
@@ -56,9 +60,9 @@
     "total": 48
   },
   "all_workflow_bodies": {
-    "bytes": 56687,
-    "words": 8604,
-    "characters": 56572
+    "bytes": 56785,
+    "words": 8621,
+    "characters": 56670
   },
   "scenarios": {
     "api": {
@@ -66,10 +70,16 @@
         "backend-systems"
       ],
       "guides": [],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 4338,
-        "words": 615,
-        "characters": 4316
+        "bytes": 2672,
+        "words": 378,
+        "characters": 2668
+      },
+      "total": {
+        "bytes": 2672,
+        "words": 378,
+        "characters": 2668
       }
     },
     "race": {
@@ -79,10 +89,16 @@
         "tdd"
       ],
       "guides": [],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 8611,
-        "words": 1265,
-        "characters": 8581
+        "bytes": 6945,
+        "words": 1028,
+        "characters": 6933
+      },
+      "total": {
+        "bytes": 6945,
+        "words": 1028,
+        "characters": 6933
       }
     },
     "mobile": {
@@ -90,10 +106,16 @@
         "ss-frontend"
       ],
       "guides": [],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 5964,
-        "words": 844,
-        "characters": 5941
+        "bytes": 4298,
+        "words": 607,
+        "characters": 4293
+      },
+      "total": {
+        "bytes": 4298,
+        "words": 607,
+        "characters": 4293
       }
     },
     "critique": {
@@ -101,10 +123,16 @@
         "ui-review"
       ],
       "guides": [],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 4992,
-        "words": 715,
-        "characters": 4970
+        "bytes": 3326,
+        "words": 478,
+        "characters": 3322
+      },
+      "total": {
+        "bytes": 3326,
+        "words": 478,
+        "characters": 3322
       }
     },
     "bug": {
@@ -113,10 +141,16 @@
         "tdd"
       ],
       "guides": [],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 6537,
-        "words": 970,
-        "characters": 6511
+        "bytes": 4871,
+        "words": 733,
+        "characters": 4863
+      },
+      "total": {
+        "bytes": 4871,
+        "words": 733,
+        "characters": 4863
       }
     },
     "refactor": {
@@ -124,10 +158,16 @@
         "maintenance"
       ],
       "guides": [],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 3243,
-        "words": 453,
-        "characters": 3221
+        "bytes": 1577,
+        "words": 216,
+        "characters": 1573
+      },
+      "total": {
+        "bytes": 1577,
+        "words": 216,
+        "characters": 1573
       }
     },
     "onboard": {
@@ -135,10 +175,190 @@
         "repo-map"
       ],
       "guides": [],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 3501,
-        "words": 506,
-        "characters": 3479
+        "bytes": 1933,
+        "words": 286,
+        "characters": 1929
+      },
+      "total": {
+        "bytes": 1933,
+        "words": 286,
+        "characters": 1929
+      }
+    }
+  },
+  "discovery": {
+    "minimal": {
+      "available_workflows": 4,
+      "available_references": 0,
+      "index": {
+        "bytes": 184,
+        "words": 29,
+        "characters": 176
+      },
+      "project_core_plus_index": {
+        "bytes": 782,
+        "words": 112,
+        "characters": 774
+      },
+      "personal_core_plus_index": {
+        "bytes": 786,
+        "words": 112,
+        "characters": 778
+      },
+      "project_single_bytes": {
+        "codex": 643,
+        "cursor": 643,
+        "claude": 643,
+        "copilot": 643,
+        "gemini": 643,
+        "windsurf": 643,
+        "generic": 643
+      },
+      "project_combined_bytes": {
+        ".claude/rules/scopekit.md": 234,
+        ".github/copilot-instructions.md": 234,
+        "AGENTS.md": 643,
+        "GEMINI.md": 234
+      },
+      "personal_bytes": {
+        ".claude/rules/scopekit.md": 647,
+        ".codex/AGENTS.md": 647,
+        ".copilot/copilot-instructions.md": 647,
+        ".devin/global_rules.md": 647,
+        ".gemini/GEMINI.md": 647,
+        ".scopekit/CURSOR.md": 602,
+        ".scopekit/GENERIC.md": 602
+      }
+    },
+    "frontend": {
+      "available_workflows": 25,
+      "available_references": 11,
+      "index": {
+        "bytes": 746,
+        "words": 128,
+        "characters": 696
+      },
+      "project_core_plus_index": {
+        "bytes": 1344,
+        "words": 211,
+        "characters": 1294
+      },
+      "personal_core_plus_index": {
+        "bytes": 1348,
+        "words": 211,
+        "characters": 1298
+      },
+      "project_single_bytes": {
+        "codex": 643,
+        "cursor": 643,
+        "claude": 643,
+        "copilot": 643,
+        "gemini": 643,
+        "windsurf": 643,
+        "generic": 643
+      },
+      "project_combined_bytes": {
+        ".claude/rules/scopekit.md": 234,
+        ".github/copilot-instructions.md": 234,
+        "AGENTS.md": 643,
+        "GEMINI.md": 234
+      },
+      "personal_bytes": {
+        ".claude/rules/scopekit.md": 647,
+        ".codex/AGENTS.md": 647,
+        ".copilot/copilot-instructions.md": 647,
+        ".devin/global_rules.md": 647,
+        ".gemini/GEMINI.md": 647,
+        ".scopekit/CURSOR.md": 602,
+        ".scopekit/GENERIC.md": 602
+      }
+    },
+    "backend": {
+      "available_workflows": 19,
+      "available_references": 4,
+      "index": {
+        "bytes": 573,
+        "words": 99,
+        "characters": 535
+      },
+      "project_core_plus_index": {
+        "bytes": 1171,
+        "words": 182,
+        "characters": 1133
+      },
+      "personal_core_plus_index": {
+        "bytes": 1175,
+        "words": 182,
+        "characters": 1137
+      },
+      "project_single_bytes": {
+        "codex": 643,
+        "cursor": 643,
+        "claude": 643,
+        "copilot": 643,
+        "gemini": 643,
+        "windsurf": 643,
+        "generic": 643
+      },
+      "project_combined_bytes": {
+        ".claude/rules/scopekit.md": 234,
+        ".github/copilot-instructions.md": 234,
+        "AGENTS.md": 643,
+        "GEMINI.md": 234
+      },
+      "personal_bytes": {
+        ".claude/rules/scopekit.md": 647,
+        ".codex/AGENTS.md": 647,
+        ".copilot/copilot-instructions.md": 647,
+        ".devin/global_rules.md": 647,
+        ".gemini/GEMINI.md": 647,
+        ".scopekit/CURSOR.md": 602,
+        ".scopekit/GENERIC.md": 602
+      }
+    },
+    "fullstack": {
+      "available_workflows": 27,
+      "available_references": 15,
+      "index": {
+        "bytes": 828,
+        "words": 141,
+        "characters": 774
+      },
+      "project_core_plus_index": {
+        "bytes": 1426,
+        "words": 224,
+        "characters": 1372
+      },
+      "personal_core_plus_index": {
+        "bytes": 1430,
+        "words": 224,
+        "characters": 1376
+      },
+      "project_single_bytes": {
+        "codex": 643,
+        "cursor": 643,
+        "claude": 643,
+        "copilot": 643,
+        "gemini": 643,
+        "windsurf": 643,
+        "generic": 643
+      },
+      "project_combined_bytes": {
+        ".claude/rules/scopekit.md": 234,
+        ".github/copilot-instructions.md": 234,
+        "AGENTS.md": 643,
+        "GEMINI.md": 234
+      },
+      "personal_bytes": {
+        ".claude/rules/scopekit.md": 647,
+        ".codex/AGENTS.md": 647,
+        ".copilot/copilot-instructions.md": 647,
+        ".devin/global_rules.md": 647,
+        ".gemini/GEMINI.md": 647,
+        ".scopekit/CURSOR.md": 602,
+        ".scopekit/GENERIC.md": 602
       }
     }
   },
@@ -157,6 +377,60 @@
     "words": 88,
     "characters": 757
   },
+  "examples": {
+    "direct": {
+      "selected": [],
+      "guides": [],
+      "read_index": false,
+      "core_plus_selection": {
+        "bytes": 598,
+        "words": 83,
+        "characters": 598
+      },
+      "total": {
+        "bytes": 598,
+        "words": 83,
+        "characters": 598
+      }
+    },
+    "first_use": {
+      "selected": [
+        "ss-frontend"
+      ],
+      "guides": [
+        "image-to-code"
+      ],
+      "read_index": true,
+      "core_plus_selection": {
+        "bytes": 5408,
+        "words": 767,
+        "characters": 5402
+      },
+      "total": {
+        "bytes": 6236,
+        "words": 908,
+        "characters": 6176
+      }
+    },
+    "replay_review": {
+      "selected": [
+        "ss-review",
+        "backend-systems"
+      ],
+      "guides": [],
+      "read_index": false,
+      "core_plus_selection": {
+        "bytes": 4244,
+        "words": 614,
+        "characters": 4236
+      },
+      "total": {
+        "bytes": 4244,
+        "words": 614,
+        "characters": 4236
+      }
+    }
+  },
   "focused": {
     "taste-skill": {
       "selected": [
@@ -165,10 +439,16 @@
       "guides": [
         "taste-skill"
       ],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 7234,
-        "words": 1076,
-        "characters": 7211
+        "bytes": 5568,
+        "words": 839,
+        "characters": 5563
+      },
+      "total": {
+        "bytes": 5568,
+        "words": 839,
+        "characters": 5563
       }
     },
     "web-design-guidelines": {
@@ -178,10 +458,16 @@
       "guides": [
         "web-design-guidelines"
       ],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 6034,
-        "words": 860,
-        "characters": 6011
+        "bytes": 4368,
+        "words": 623,
+        "characters": 4363
+      },
+      "total": {
+        "bytes": 4368,
+        "words": 623,
+        "characters": 4363
       }
     },
     "awesome-design-md": {
@@ -191,10 +477,16 @@
       "guides": [
         "awesome-design-md"
       ],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 5914,
-        "words": 871,
-        "characters": 5875
+        "bytes": 4248,
+        "words": 634,
+        "characters": 4227
+      },
+      "total": {
+        "bytes": 4248,
+        "words": 634,
+        "characters": 4227
       }
     },
     "image-to-code": {
@@ -204,10 +496,16 @@
       "guides": [
         "image-to-code"
       ],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 7074,
-        "words": 1004,
-        "characters": 7050
+        "bytes": 5408,
+        "words": 767,
+        "characters": 5402
+      },
+      "total": {
+        "bytes": 5408,
+        "words": 767,
+        "characters": 5402
       }
     },
     "playwright-cli": {
@@ -217,10 +515,16 @@
       "guides": [
         "playwright-cli"
       ],
+      "read_index": false,
       "core_plus_selection": {
-        "bytes": 6035,
-        "words": 875,
-        "characters": 6012
+        "bytes": 4369,
+        "words": 638,
+        "characters": 4364
+      },
+      "total": {
+        "bytes": 4369,
+        "words": 638,
+        "characters": 4364
       }
     }
   }
