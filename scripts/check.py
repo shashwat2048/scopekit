@@ -45,6 +45,9 @@ def check():
             need((ROOT/"skills"/name/"LICENSE").read_bytes()==(ROOT/"PSTACK-LICENSE.txt").read_bytes(),name+" license")
     stats=json.loads((ROOT/'benchmarks/offline.json').read_text(encoding='utf8'))
     for profile,nameset in PROFILES.items():
+        personal=guide(sorted(nameset),"~/.scopekit")
+        need(len(personal.encode())<2400 and len(personal.split())<350,"Personal context budget exceeded")
+        need(len(personal.encode())==stats["personal_profiles"][profile]["bytes"],"Stale personal guide measurement")
         core=guide(sorted(nameset),".scopekit")
         need(len(core.encode())<2400 and len(core.split())<350,"Context budget exceeded")
         need(len(core.encode())==stats["profiles"][profile]["bytes"],"Rebuild benchmarks/offline.json")
@@ -53,6 +56,7 @@ def check():
     need(sum(len(load(n).encode()) for n in names)==stats["all_workflow_bodies"]["bytes"],"Stale skill measurement")
     need(len(json.loads((ROOT/"benchmarks/routes.json").read_text(encoding="utf8")))==stats["route_checks"]["total"],"Update route report")
     need(len(json.loads((ROOT/"benchmarks/frontend.json").read_text(encoding="utf8")))==stats["frontend_checks"]["total"],"Update frontend report")
+    need(len(json.loads((ROOT/"benchmarks/resources.json").read_text(encoding="utf8")))==stats["resource_checks"]["total"],"Update resource report")
     source=(ROOT/'SOURCE').read_text(encoding='utf8').strip()
     need(re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+\.git',source),'Bad source URL')
     for key,n in (("README.md",1),("prompts/SETUP.md",7)):

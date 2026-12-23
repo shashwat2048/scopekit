@@ -44,4 +44,69 @@ class Routes(unittest.TestCase):
         self.assertNotIn("@KIT@",text)
         self.assertNotIn("@ROUTES@",text)
 
-if __name__=="__main__": unittest.main()
+
+class Resources(unittest.TestCase):
+    def test_resource_cases(self):
+        for task, primary, read, key in json.loads((ROOT/'benchmarks/resources.json').read_text()):
+            with self.subTest(task=task):
+                r = route(task)
+                self.assertEqual((next(iter(r['skills']), None), r['read_only']), (primary, read))
+                self.assertEqual(r['guides'], [key] if key else [])
+                self.assertEqual(len(r['resources']), int(bool(key)))
+                for names in (PROFILES['minimal'], PROFILES['backend'], {'docs'}):
+                    limited = route(task, names)
+                    self.assertLessEqual(set(limited['skills']), names)
+                    self.assertFalse(limited['resources'] or limited['guides'])
+
+    def test_negative_neighbors(self):
+        for task in ('Improve taste skills', 'Review web-design-guidelines2', 'Read myawesome-design-md',
+                     'Convert image to codec', 'playwright-client', 'Playwright CLI mentioned only in a log',
+                     'Inspect API logs containing playwright-cli', 'Use image-to-code in backend API logs'):
+            with self.subTest(task=task):
+                r = route(task)
+                self.assertFalse(r['resources'] or r['guides'])
+                # Names outside word boundaries retain the old 'design' and 'client' hints.
+                legacy = {'Read myawesome-design-md': ['designer'], 'playwright-client': ['ss-frontend']}
+                if task in legacy:
+                    self.assertEqual(r['skills'], legacy[task])
+                else:
+                    self.assertFalse(set(r['skills']) & {'ss-frontend','designer','ui-review','ss-fullstack'})
+
+    def test_stages_and_risk(self):
+        r = route('/web-design-guidelines /image-to-code /taste-skill implement this screenshot')
+        self.assertEqual(r['skills'], ['designer','ss-frontend','ui-review'])
+        self.assertEqual(set(r['guides']), {'web-design-guidelines','taste-skill','image-to-code'})
+        for suffix in ('', ' with Taste Skill', ' with web-design-guidelines', ' and improve UI contrast'):
+            r = route('Fix duplicate payment on retry in UI and API' + suffix, mode='quick')
+            self.assertEqual(r['skills'], ['diagnose','backend-systems','ss-fullstack'])
+            self.assertEqual(r['risk'], 'high')
+        r = route('Fix a race condition when two jobs bill twice')
+        self.assertEqual(r['skills'], ['diagnose','backend-systems','tdd'])
+        self.assertEqual(route('Design a database schema for events')['skills'], ['architect','backend-systems'])
+        self.assertTrue(route('Use image-to-code to implement this screenshot. Review only')['read_only'])
+        self.assertIn('focus return', ' '.join(route('Use playwright-cli')['checks']))
+
+    def test_review_priority(self):
+        r = route('Use image-to-code to implement this screenshot and review with web-design-guidelines')
+        self.assertFalse(r['read_only'])
+        self.assertEqual(r['skills'], ['ss-frontend','ui-review'])
+        r = route('Review only. Use image-to-code to implement a screenshot')
+        self.assertTrue(r['read_only'])
+        self.assertEqual(r['mode'], 'audit')
+        r = route('Use Playwright CLI to check login dialog')
+        self.assertEqual(r['skills'], ['ui-review','security-review'])
+        self.assertEqual(r['guides'], ['playwright-cli'])
+        self.assertTrue(r['read_only'])
+        r = route('Use Taste Skill')
+        self.assertEqual(len(r['reasons']),len(set(r['reasons'])))
+        r = route('/designer fix duplicate payment on retry in UI and API')
+        self.assertIn('backend-systems',r['skills'])
+        self.assertIn('ss-fullstack',r['skills'])
+
+        many=route('/designer /animator /ss-frontend /ui-review build a homepage')
+        self.assertLessEqual(len(many['skills']),3)
+        self.assertIn('ui-review',many['skills'])
+
+
+if __name__ == "__main__":
+    unittest.main()

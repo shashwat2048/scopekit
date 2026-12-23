@@ -29,3 +29,15 @@ Eight retained [pstack](https://github.com/backnotprop/pstack) workflows are **s
 - [WCAG quick reference](https://www.w3.org/WAI/WCAG22/quickref/), [Web Vitals](https://web.dev/articles/vitals), [React state guidance](https://react.dev/learn/you-might-not-need-an-effect), [Next.js metadata](https://nextjs.org/docs/app/getting-started/metadata-and-og-images) and [Playwright practices](https://playwright.dev/docs/best-practices) inform interaction, performance and verification. The design details are contextual recommendations. A static scan cannot establish compliance or frame cadence.
 
 The tests cover local file operations and routing expectations. The [benchmark protocol](../benchmarks/README.md) separates those from model effectiveness.
+
+## Frontend references reviewed 23 December 2026
+
+These are optional sources of ideas. The five short procedures are original ScopeKit guidance. No external rulebook, code, font, brand asset or tool is bundled. The license column records the upstream repository label observed during review. Verify the exact revision and asset rights separately before reuse.
+
+| Primary source | License observed | Integration decision |
+| --- | --- | --- |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill) · design-taste-frontend | MIT | Compare two compositions using the visitor's action and actual assets in designer. Avoid prescribing a universal style |
+| [Vercel skill](https://raw.githubusercontent.com/vercel-labs/agent-skills/main/skills/web-design-guidelines/SKILL.md) and [interface rules](https://github.com/vercel-labs/web-interface-guidelines) | MIT for the rules. Separate skill license unconfirmed | Independent offline review in ui-review. No live rules download. A trusted local pin may supplement it |
+| [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md) | MIT | One principle at a time in design-library. Provide an original template and prioritize local decisions |
+| [Image to Code](https://github.com/Leonxlnx/imagegen-skills) | MIT | Implement a supplied reference in ss-frontend, compare at matching dimensions and keep generation opt-in |
+| [Playwright CLI](https://playwright.dev/docs/getting-started-cli) and [Microsoft repository](https://github.com/microsoft/playwright-cli) | Apache-2.0 | Prefer a trusted installed runner. Use element-level observations in ui-review and keep browser checks separate from the router |

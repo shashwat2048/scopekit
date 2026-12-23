@@ -1,6 +1,6 @@
 # Frontend reference catalog
 
-Search with kit.py library followed by a name or category. Each entry gives a potential use and a lower-cost alternative. No third-party plugin or frontend runtime is included. The five groupings follow [the reference roundup](https://www.novitckii.com/resources/ai-taste-repos/). Astryx and the last four entries are additional matches. Visualize is a candidate for the ambiguous short-skill reference.
+Search with kit.py library followed by a name or category. Each entry gives a potential use and a lower-cost alternative. No third-party plugin or frontend runtime is included. The five groupings follow [the reference roundup](https://www.novitckii.com/resources/ai-taste-repos/). Astryx and the sections after Worlds extend that list. Visualize is a candidate for the ambiguous short-skill reference.
 
 ## Taste
 - [UI Unslop](https://github.com/heydamir/unslop) • Design critique skill. Audit interchangeable layouts and decoration. Use ui-review locally. The existing unslop command edits prose.
@@ -37,3 +37,10 @@ Search with kit.py library followed by a name or category. Each entry gives a po
 - [Scrolltide AI Studio](https://github.com/scrolltide/ai-studio-skill) • Scroll narrative skill. Stage one meaningful transformation. Start with animator and a static mobile sequence.
 - [Visualize](https://github.com/careerhackeralex/visualize) • Possible reference for HTML explanations. The bundled visualize skill is an independent workflow. Use a table when exact values matter.
 - [Sprite stacking / ply2d](https://github.com/danielwh2/ply2d) • Layered pixel sprite reference. The bundled sprite-stacking workflow uses aligned slices and elapsed time. Prefer one still silhouette when rotation adds little.
+
+## Focused references
+- [Taste Skill](https://github.com/Leonxlnx/taste-skill) • Compare compositions with real content in designer. Keep the current layout for minor fixes.
+- [Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) • Review a flow in ui-review. Use the offline checklist without fetching rules.
+- [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md) • Compare one design principle in design-library. Prefer local decisions.
+- [Image to Code](https://github.com/Leonxlnx/imagegen-skills) • Implement a supplied target in ss-frontend. Compare the render before adding dependencies.
+- [Playwright CLI](https://playwright.dev/docs/getting-started-cli) • Check a local interaction in ui-review. Prefer existing tests when available.

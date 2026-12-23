@@ -46,7 +46,9 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install "playwright>=1.48,<2"
       - run: python -m playwright install --with-deps chromium
-      - run: python tests/test_frontend.py Frontend.test_browser -v
+      - run: |
+          python tests/test_frontend.py Frontend.test_browser -v
+          python tests/test_flow.py -v
         env:
           SCOPEKIT_BROWSER_TEST: "1"
 

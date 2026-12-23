@@ -21,6 +21,32 @@
       "characters": 2246
     }
   },
+  "personal_profiles": {
+    "minimal": {
+      "bytes": 1748,
+      "words": 252,
+      "characters": 1742
+    },
+    "frontend": {
+      "bytes": 2226,
+      "words": 316,
+      "characters": 2208
+    },
+    "backend": {
+      "bytes": 2059,
+      "words": 293,
+      "characters": 2045
+    },
+    "fullstack": {
+      "bytes": 2268,
+      "words": 320,
+      "characters": 2250
+    }
+  },
+  "resource_checks": {
+    "passed": 23,
+    "total": 23
+  },
   "frontend_checks": {
     "passed": 40,
     "total": 40
@@ -30,15 +56,16 @@
     "total": 48
   },
   "all_workflow_bodies": {
-    "bytes": 56119,
-    "words": 8543,
-    "characters": 56004
+    "bytes": 56687,
+    "words": 8604,
+    "characters": 56572
   },
   "scenarios": {
     "api": {
       "selected": [
         "backend-systems"
       ],
+      "guides": [],
       "core_plus_selection": {
         "bytes": 4338,
         "words": 615,
@@ -51,6 +78,7 @@
         "backend-systems",
         "tdd"
       ],
+      "guides": [],
       "core_plus_selection": {
         "bytes": 8611,
         "words": 1265,
@@ -61,20 +89,22 @@
       "selected": [
         "ss-frontend"
       ],
+      "guides": [],
       "core_plus_selection": {
-        "bytes": 5746,
-        "words": 816,
-        "characters": 5723
+        "bytes": 5964,
+        "words": 844,
+        "characters": 5941
       }
     },
     "critique": {
       "selected": [
         "ui-review"
       ],
+      "guides": [],
       "core_plus_selection": {
-        "bytes": 4859,
-        "words": 705,
-        "characters": 4837
+        "bytes": 4992,
+        "words": 715,
+        "characters": 4970
       }
     },
     "bug": {
@@ -82,6 +112,7 @@
         "diagnose",
         "tdd"
       ],
+      "guides": [],
       "core_plus_selection": {
         "bytes": 6537,
         "words": 970,
@@ -92,6 +123,7 @@
       "selected": [
         "maintenance"
       ],
+      "guides": [],
       "core_plus_selection": {
         "bytes": 3243,
         "words": 453,
@@ -102,6 +134,7 @@
       "selected": [
         "repo-map"
       ],
+      "guides": [],
       "core_plus_selection": {
         "bytes": 3501,
         "words": 506,
@@ -123,5 +156,72 @@
     "bytes": 757,
     "words": 88,
     "characters": 757
+  },
+  "focused": {
+    "taste-skill": {
+      "selected": [
+        "designer"
+      ],
+      "guides": [
+        "taste-skill"
+      ],
+      "core_plus_selection": {
+        "bytes": 7234,
+        "words": 1076,
+        "characters": 7211
+      }
+    },
+    "web-design-guidelines": {
+      "selected": [
+        "ui-review"
+      ],
+      "guides": [
+        "web-design-guidelines"
+      ],
+      "core_plus_selection": {
+        "bytes": 6034,
+        "words": 860,
+        "characters": 6011
+      }
+    },
+    "awesome-design-md": {
+      "selected": [
+        "design-library"
+      ],
+      "guides": [
+        "awesome-design-md"
+      ],
+      "core_plus_selection": {
+        "bytes": 5914,
+        "words": 871,
+        "characters": 5875
+      }
+    },
+    "image-to-code": {
+      "selected": [
+        "ss-frontend"
+      ],
+      "guides": [
+        "image-to-code"
+      ],
+      "core_plus_selection": {
+        "bytes": 7074,
+        "words": 1004,
+        "characters": 7050
+      }
+    },
+    "playwright-cli": {
+      "selected": [
+        "ui-review"
+      ],
+      "guides": [
+        "playwright-cli"
+      ],
+      "core_plus_selection": {
+        "bytes": 6035,
+        "words": 875,
+        "characters": 6012
+      }
+    }
   }
 }

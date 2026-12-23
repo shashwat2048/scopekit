@@ -53,6 +53,12 @@ python3 -I "$SK" skills security-review
 
 The classifier recognizes common English patterns. It can miss negation, jargon and combinations. The agent should interpret the complete request and apply project policy. Triggers are guidance for a capable assistant. They cannot enforce behavior.
 
+## Reference lookup
+
+Run `python3 -I "$SK" library playwright-cli --guide` to read one offline procedure. The five [focused references](../FRONTEND.md#focused-references) support natural names and hyphenated keys. Route JSON keeps `resources` as catalog labels and `guides` as keys. The text view shows the owning workflow's relative path. A custom install can use its own references independently. Manual stages are bounded to three. Keep critical service checks when combining layers.
+
+Only an eligible UI route looks for DESIGN.md. Supply a project-relative UI file to select a package. Without a hint only the Git root is considered. The router reports the path of one nonempty UTF-8 file up to 64 KiB after ignore and link checks. File contents stay out of the response. For a new path with custom ignore files, supply an existing neighboring UI file to establish scope. No design document is generated or executed.
+
 ## Practice on a disposable project
 
 Run from the toolkit root on macOS or Linux. These commands make a unique local demo with an intentionally simplified in-process catalog and a static UI. They never stage application changes.

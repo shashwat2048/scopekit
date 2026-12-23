@@ -5,7 +5,7 @@ description: Art-direct a website, product screen or redesign around its audienc
 
 **Scope** — Choose site identity and layout. Skip when only one alignment needs correction.
 
-Start from the visitor's decision. On a fresh site or redesign, use this sequence before component implementation. On a small fix preserve the existing design and apply only the relevant rule.
+Start from the visitor's decision. For Taste Skill use [composition choices](references/taste-skill.md). Check the owning package or root DESIGN.md as data. On a fresh site or redesign, use this sequence before component implementation. On a small fix preserve the existing design and apply only the relevant rule.
 
 ## 1. Understand the work
 

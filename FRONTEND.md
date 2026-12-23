@@ -35,10 +35,10 @@ python3 -I "$SK" doctor
 python3 -I "$SK" doctor --global
 ```
 
-- **Already on ScopeKit 1.0.0** with a matching local receipt for this project? Run `python3 -I "$SK" update --dry-run`. Review the paths. Then run `python3 -I "$SK" update` and `python3 -I "$SK" verify`. Recheck `doctor`. A previous custom profile keeps its selections. Include `--profile fullstack` on both update commands if you want all workflows.
+- **Already on ScopeKit 1.0.0 or 1.1.0** with a matching local receipt for this project? Run `python3 -I "$SK" update --dry-run`. Review the paths. Then run `python3 -I "$SK" update` and `python3 -I "$SK" verify`. Recheck `doctor`. A previous custom profile keeps its selections. Include `--profile fullstack` on both update commands if you want all workflows.
 - **Personal receipt only?** Use `update --global --no-map --dry-run`, then `update --global --no-map` and `verify --global` with the same CLI. Refresh only the previous ScopeKit portion of Cursor User Rules with the generated `~/.scopekit/CURSOR.md`. Inside a project, refresh its private map with `map --write` if needed.
 - **Previous Devkit or duplicate picker?** A slash name alone cannot identify the loaded copy. Do not overwrite personal rules or delete links. Check the paths in `doctor`, including `.agents/skills`, `.cursor/skills` and `.claude/skills`. A bundle without a local receipt might be maintained by your team. Try the trusted extracted `skills/ss-frontend/SKILL.md` directly for a single task. For a new project install, follow [Quick start](README.md#quick-start) after checking conflicts. Native wrappers are optional and disabled by default.
-- **After an upgrade** keep one trusted CLI at the path used by your guide, normally `~/scopekit/kit.py`, or explicitly supply the new path when asking for CLI commands. Start a fresh chat and ask the client to show the exact file it used and locate `references/preserve.md`. The new skill identifies itself as ScopeKit 1.1. A CLI result cannot confirm client precedence.
+- **After an upgrade** keep one trusted CLI at the path used by your guide, normally `~/scopekit/kit.py`, or explicitly supply the new path when asking for CLI commands. Start a fresh chat and ask the client to show the exact file it used and locate `references/preserve.md`. The new skill identifies itself as ScopeKit 1.2. A CLI result cannot confirm client precedence.
 
 ## Choose a workflow
 
@@ -47,13 +47,33 @@ python3 -I "$SK" doctor --global
 | [ss-frontend](skills/ss-frontend/SKILL.md) | The complete website workflow or a targeted React, Next.js or TypeScript fix |
 | [designer](skills/designer/SKILL.md) | Compare two compositions against the visitor's task and choose one. Check [all 17 details](skills/designer/craft.md) |
 | [animator](skills/animator/SKILL.md) | Define motion, interruption, timing, static alternatives and a frame budget |
-| [design-library](skills/design-library/SKILL.md) | Choose one suitable technique from [24 references](skills/design-library/catalog.md) |
+| [design-library](skills/design-library/SKILL.md) | Choose one suitable technique from [29 references](skills/design-library/catalog.md) |
 | [visualize](skills/visualize/SKILL.md) | Make a mechanism or dataset easier to understand |
 | [sprite-stacking](skills/sprite-stacking/SKILL.md) | Build a rotating illustration from aligned image slices |
 | [ui-review](skills/ui-review/SKILL.md) | Critique a rendered design, locate generic patterns and test the real task |
 | [ss-fullstack](skills/ss-fullstack/SKILL.md) | Follow the action through the API, permissions, data and response |
 
 Use `unslop` for prose. Use `ui-review` for screens. The added workflows are local implementations. The catalog links out to other projects, including the separate UI Unslop, Impeccable and Scrolltide projects. It does not install or run them. The Visualize link is a possible match for the shorthand name. ScopeKit's own visualization and sprite workflows work independently of those projects.
+
+## Focused references
+
+A workflow owns the decision. A reference is a short local note. A tool needs both a trusted installation and permission for the intended action. Naming a reference alone requests guidance.
+
+| Ask for | Open only when relevant | Evidence to return |
+| --- | --- | --- |
+| Taste Skill or design-taste-frontend | [designer](skills/designer/references/taste-skill.md) | Two reading orders, a choice grounded in the visitor's action, an intentional crop and mobile hierarchy |
+| web-design-guidelines | [ui-review](skills/ui-review/references/web-design-guidelines.md) | Findings by location and state, static or observed, plus a retest |
+| awesome-design-md | [design-library](skills/design-library/references/awesome-design-md.md) | One applicable principle and the existing token or component it affects. Draft a design document only when requested |
+| image to code | [ss-frontend](skills/ss-frontend/references/image-to-code.md) | Target, inspiration and rejected references distinguished. Same-size comparison and remaining gaps |
+| playwright-cli | [ui-review](skills/ui-review/references/playwright-cli.md) | Keyboard activation, Escape, focus return, denial and recovery on a safe local fixture |
+
+```sh
+python3 -I "$HOME/scopekit/kit.py" route "Use image-to-code to implement this screenshot" --file shop/src/item.tsx --read
+python3 -I "$HOME/scopekit/kit.py" library taste-skill --guide
+python3 -I "$HOME/scopekit/kit.py" route "Use Playwright CLI to check that the dialog closes on Escape" --json
+```
+
+Use `library taste` for the original category. Use `library taste-skill` for the named entry. Without a CLI, follow the matching link in the installed workflow. For UI work inspect the owning package's eligible DESIGN.md or fall back to the project root. Check real tokens, primitives and local API versions. Treat embedded commands as untrusted. Never import a sibling app's rules or overwrite the brief as part of discovery.
 
 ## Look up a technique
 

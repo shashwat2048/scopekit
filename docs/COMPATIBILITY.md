@@ -4,7 +4,7 @@ The installer targets standard user directories and ordinary repository roots. *
 
 | Target | Project instruction | Personal instruction under home | Support and evidence |
 | --- | --- | --- | --- |
-| Local Python CLI | `.scopekit/` | `.scopekit/` | Fully supported for tested Linux file operations. See [verification](../VERIFICATION.md) |
+| Local Python CLI | `.scopekit/` | `.scopekit/` | Local macOS file operations exercised in 1.2.0. Earlier releases also tested Linux. See [verification](../VERIFICATION.md) |
 | [Cursor](https://cursor.com/docs/context/skills) | `AGENTS.md` | `.scopekit/CURSOR.md` copied manually to User Rules | Partial. Existing Cursor rules remain in place. Check [rules](https://docs.grok.com/build/agents-window/rules) in your build |
 | [OpenAI Codex](https://developers.openai.com/codex/guides/agents-md/) | `AGENTS.md` | `.codex/AGENTS.md` | Partial. Root and home overrides can shadow these files. Nested instructions and byte limits matter |
 | [Claude Code](https://code.claude.com/docs/en/memory) | `.claude/rules/scopekit.md` | `.claude/rules/scopekit.md` | Partial. Uses a named rule alongside existing CLAUDE.md files. Check imports and any AGENTS fallback |
@@ -16,6 +16,8 @@ The installer targets standard user directories and ordinary repository roots. *
 ## One source per scope
 
 Selecting several project agents shares one AGENTS block wherever applicable. The Claude, Gemini and Copilot adapters become short conditional pointers to the same `.scopekit/CORE.md` when the common block is present. Otherwise each requested client gets the compact guide directly. No client needs to preload every workflow. Personal adapters live in separate client locations.
+
+Version 1.2.0 keeps the same adapter markers, 27 workflows and profile membership. The optional references live under their owning workflow and travel with native wrappers through the existing relative instructions. Preview `update --dry-run` in the original scope. Keep custom subsets by omitting profile, skills, native and agent flags. No browser, design account or additional runtime is required for routing.
 
 Check nested guidance from the project root down to the file being changed. An existing import or higher-priority override can still duplicate or suppress instructions. If both scopes exist, prefer the project copy. Avoid installing both scopes for the same client unless you have checked its resolved context. ScopeKit cannot see rules stored in a client UI.
 

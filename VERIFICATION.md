@@ -1,59 +1,43 @@
-# ScopeKit 1.1.0 verification
+# ScopeKit 1.2.0 verification
 
-**22 December 2026 · Local release candidate · No public release made**
+23 December 2026 · Local candidate based on `73800caf748430856214ebcf03d9a69898816521`
 
-The Linux file operations and offline checks passed. A later macOS run on this checkout also passed the offline suite, routing fixtures, disposable walkthrough, failed-update refusal and rollback. The optional real-browser check remains open. The archive contains 123 files, including the implementation, workflows, documentation, licenses and CI configuration. There is no application checkout, Git history, personal agent configuration or dependency installation in the ZIP.
+## Scope and reproduction
 
-## What ran
-
-| Check | Observed result |
-| --- | --- |
-| Environment | Original run: Linux, Python 3.12.16, Git 2.56.1 and Node.js 24.24.0. Follow-up: macOS, Python 3.14.5 and Git 2.54.0 |
-| Offline suite | 52 tests discovered. 51 passed. One optional live Chromium fixture skipped in the offline run |
-| Routing fixtures | 48 of 48 authored cases matched mode, primary choice, risk and read-only expectation. Additional checks cover path hints, manual selection and profile limits |
-| Frontend routing | On 40 additional authored prompts, 1.0.0 matched the first workflow and read-only flag in 15 cases. 1.1.0 matched all 40, plus the requested guide sets. Both CLIs ran with the fullstack profile. These examples were used during development |
-| Upgrade from 1.0.0 | Tested project and personal installs with Cursor, Claude Code, Codex and native wrappers in disposable directories. Preview kept the old skill intact. Update, verify, rollback, old-version verify and uninstall restored the original bytes |
-| Installer | Fresh project, interactive input, repeated setup, global scope, six adapter targets, selective profiles, optional native wrappers and paths with spaces exercised in temporary homes |
-| Preservation and recovery | Existing instructions restored byte for byte in the walkthrough. Edits outside markers survived. Managed edits, collisions, legacy rules, overridden instructions and invalid receipts were exercised. Simulated write failure restored the original. Rollback after an update and after uninstall passed |
-| Repository intelligence | Backend, frontend and mixed fixtures, manifests, Git changes, symbol ranges, imports, test candidates, ignored tracked files, links, stale caches, malformed manifests and missing Git covered |
-| Frontend | Static metadata and URL handling, simulated DOM and frame sampling, motion fallback, reduced motion, disposal and sprite drawing exercised. No live viewport or accessibility certification |
-| Redesign | Combined workflow order, Figma and content requirements, package detection in two workspaces, duplicate pickers, changed page lists, altered text, labels, links, form actions and empty app shells exercised. Checked the hero warning logic using simulated coordinates |
-| Package references | Reviewed the 24 reference projects and added targeted integration guidance for Astryx, shadcn/ui and Hairline. No dependency installation or live compatibility run against those packages |
-| Packaging | Local link and section checks, profile budgets, YAML parsing, skill metadata, original notices, Git whitespace checks, ZIP integrity and targeted scans for private identifiers, unsafe archive paths and credential patterns passed |
-| Fresh extraction | In a temporary home, installed and repeated the project setup, inspected map and symbols, tested the sample app, changed profiles, rolled back, uninstalled and tried global setup. Updated a dummy GitHub URL in a disposable copy, initialized Git, staged the release file list, rebuilt the ZIP and reran tests |
-
-## Context measurements
-
-The rendered fullstack project guide measured 2,264 UTF-8 bytes, 2,246 characters and 320 words. All 27 workflow files together measured 56,119 bytes before companion references. The practice map measured 672 bytes. These measurements cover text payloads only. See the [offline data](benchmarks/offline.json) and [matched trial protocol](benchmarks/README.md).
-
-## What changed for frontend work
-
-- A multi-stage request could previously collapse to a single skill. The combined example now selects designer, ss-frontend and ui-review, with instructions for page coverage, editable frames and motion evidence. Client-specific slash syntax still depends on the client.
-- Named UI tools used to fall through to general advice. Local manifest clues and explicit library names can now select a relevant guide. A thin border stays a CSS task.
-- An onboarding screen, shipping label or profile could select unrelated engineering workflows. These examples now distinguish the UI intent.
-- An unchanged-copy request now has an optional HTML comparison, with explicit limitations. The viewport check flags potential layout issues for inspection. Neither proves visual quality.
-- The compact full-stack guide grew by 122 bytes and 19 words. New guides are separate. No measured savings in model cost are available.
-
-## Earlier fixes kept under test
-
-- Separated reviewing a bug fix from authorizing edits. Distinguished a session handoff from authentication. Escalated duplicate payments and competing writers.
-- Routed a new animated landing page through product design before motion. Restricted partial profile hints and removed unavailable cross-links from selected installs.
-- Moved cached-map conflict detection ahead of instruction writes. Added post-write verification, recovery tests and overlap warnings.
-- Recognized the practice project's plain HTML entry point and in-process Python API without requiring a specific framework.
-
-## Remaining verification
-
-- The optional browser test was not run on this Mac. Playwright is not installed here. Run the [browser fixture](FRONTEND.md#check-a-page) on a configured machine or in CI.
-- Actual agent discovery, automatic compliance, native pickers and editor-specific precedence remain untested in a fresh client session. Check the [client matrix](docs/COMPATIBILITY.md).
-- Windows, hosted GitHub Actions, external link availability across regions, live database workloads and production deployments were not tested. The archive scan is a targeted check and cannot prove the absence of every sensitive string.
-- No live model A/B sessions, provider token counts, cost comparisons or productivity gains were measured. The optional tokenizer was unavailable. The eight pstack workflows came from the earlier curated distribution. The distribution includes its MIT notice. The full historical upstream tree was unavailable for independent comparison.
-
-## Reproduce
-
-From the toolkit root run the commands below. The release packaging step additionally requires a reviewed Git index.
+The baseline contained 53 tests. The offline run passed 52 and skipped the browser fixture, which also passed separately. The candidate adds routing, selective installation, package discovery, static comparison and browser tests. Run the first three commands from a trusted source root. The last two use an environment with Python Playwright and Chromium already installed.
 
 ```sh
 python3 -I scripts/check.py
 python3 -m unittest discover -s tests -v
 python3 -I benchmarks/run.py
+SCOPEKIT_BROWSER_TEST=1 python3 tests/test_frontend.py Frontend.test_browser -v
+SCOPEKIT_BROWSER_TEST=1 python3 tests/test_flow.py -v
 ```
+
+Local target environments were macOS arm64, Python 3.13.3 and 3.14.5, Git 2.54.0 and Node 22.12.0. The offline suite has 63 tests including two opt-in browser checks. For an integrated run use `SCOPEKIT_BROWSER_TEST=1 python3 -m unittest discover -s tests -v` with the browser environment. Set `SCOPEKIT_EVIDENCE` to a fresh private directory outside the checkout to retain the fair fixture screenshots and observation files.
+
+## Contracts and measurements
+
+- The pre-edit capture matched the reference byte for byte. All 638 comparisons held, including 51 routes and 12 adapter configurations. The comparison normalizes the bundle version and excludes notice changes. The receipt now reports 1.2.0 and upstream notices are unchanged.
+- All 48 original routes, 40 frontend cases and 23 new cases matched. The [payload report](benchmarks/README.md) includes actual local token counts, guide bytes, words and the extra cost of focused reading. These authored cases measure deterministic routing only.
+- Disposable Git roots and temporary homes exercised project and personal upgrades from 1.1.0 with Cursor, Codex and Claude Code. The four built-in profiles and two single-workflow profiles covered native modes off, agents and claude across twelve configurations. Preview left original bytes intact. Update, verify, doctor, map, repeat update, rollback, old-version verification and removal preserved profile and agents. Fresh installs refused changes to edited managed blocks and retained surrounding user edits.
+- The combined redesign brief kept designer → ss-frontend → ui-review, editable Figma coverage and copy preservation. Review-only instructions suppressed write guidance. No remote Figma file was created or inspected.
+
+## Rendered regression
+
+The synthetic Fold print fair keeps its original HTML, rejected mock and delivered version separate. A prompt requesting Playwright CLI dialog verification selects the read-only ui-review guide. The test uses the existing Python runner with synthetic in-memory pages and intercepted requests. The standalone Playwright CLI was not required.
+
+| Page and state | CSS viewport | Broken mock | Repair and observed check |
+| --- | --- | --- | --- |
+| Safety, route inventory | Static and all rendered sizes | Missing safety.html | Restore the page. Static parity reports four matching pages and the browser finds the heading |
+| Home, primary action | 320×700, 390×844, 768×1024, 1024×585, 1440×900 | Join now led to Support | Restore Explore creators and creators.html. Parity detects text and link drift. Clicking reaches Creators |
+| Home, Creators and Support, initial layout | 320 and 390 wide | 159 and 93 pixels of overflow | Remove the forced minimum width. The audit probe reports zero overflow across all delivered pages |
+| Support, keyboard dialog | All five sizes | Escape was canceled and focus stayed inside | Allow native dismissal. Tab and Enter open the dialog, Escape closes it and focus returns to the trigger |
+| Support, denial and retry | All five sizes | Retained input after denial | Keep the alert and entered value. A second simulated submission reports success |
+| Home, motion | 1024×585 | Same sampling window on both builds | Chromium 161 on macOS arm64 sampled 109 callback intervals in a 1.8 s delivery run, with zero above 41.67 ms. Reduced-motion checks found no active animations |
+
+The callback sample is a proxy for timing during one rotation. It cannot establish presented frames, smoothness on other hardware or universal frame rate. Evidence covers this fixture only. The sequential checkout example and routing cases establish no database concurrency guarantees.
+
+## Remaining verification
+
+Python 3.10 was unavailable locally. Hosted CI, Linux and Windows for this candidate, client discovery in fresh IDE sessions, real Figma delivery, live databases and production systems remain unverified. No live model comparison, provider usage or cost measurement was performed. See [client acceptance](docs/COMPATIBILITY.md#five-minute-client-acceptance-test).

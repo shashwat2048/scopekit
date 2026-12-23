@@ -32,6 +32,8 @@ On the [practice project](docs/USAGE.md#practice-on-a-disposable-project), the s
 
 **Already set up?** [Update an installation](#install-or-upgrade) · [Use across repos](prompts/SETUP.md#3-personal-setup-across-repositories) · [Try a disposable project](docs/USAGE.md#practice-on-a-disposable-project)
 
+**New in 1.2.0** · Use [five focused frontend references](FRONTEND.md#focused-references) to choose a layout, compare a screenshot, follow local design decisions or check a dialog. The router suggests guidance without starting a browser or installing anything.
+
 ## Try it on a real task
 
 Start a fresh chat after setup. Pick one request and check the answer against your code.
@@ -51,7 +53,17 @@ The CLI runs locally. It makes no model calls and installs no application depend
 
 ## Install or upgrade
 
-Prefer a terminal? From the application root, with a reviewed checkout at `~/scopekit`, preview the project setup.
+**Upgrading a project with a local receipt?** Point `SK` at a reviewed 1.2.0 checkout. In the application root, preview the update and inspect the paths before applying it. Leave profile and agent flags out to keep the previous choices.
+
+```sh
+SK="$HOME/scopekit/kit.py"
+python3 -I "$SK" update --dry-run
+python3 -I "$SK" update
+python3 -I "$SK" verify
+python3 -I "$SK" doctor
+```
+
+**First installation?** From the application root, with a reviewed checkout at `~/scopekit`, preview the project setup.
 
 ```sh
 SK="$HOME/scopekit/kit.py"

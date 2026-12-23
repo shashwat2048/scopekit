@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 · frontend design and verification
+
+- Added five focused references to the existing 27 workflows. Named requests now select composition, reference selection, screenshot implementation or a read-only UI audit.
+- Scoped DESIGN.md discovery to UI work. Keep the original copy, links, assets and route inventory during redesigns.
+- Protected service checks in mixed payment defects and bounded explicit selection to three workflows.
+- Added a four-page browser regression, 23 routing cases, personal guide budgets and selected context measurements including guides. The original profile sets and core instructions are unchanged.
+
 ## 1.1.0 · frontend redesign and verification
 
 - Added ordered multi-workflow selection, page coverage and fixed-copy checks, plus an editable Figma delivery guide.

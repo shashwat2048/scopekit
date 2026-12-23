@@ -78,7 +78,7 @@ def parser():
     a.add_argument("--json",action="store_true")
     a=cmds.add_parser("library",help="Search design resources without downloading them")
     a.add_argument("query",nargs="*")
-    a.add_argument("--guide",action="store_true",help="Read the Astryx, Hairline or shadcn/ui integration guide")
+    a.add_argument("--guide",action="store_true",help="Read one matching recipe or focused reference")
     a=cmds.add_parser("snippet",help="Print a CSS or JS example")
     a.add_argument("item",choices=list(SNIPPETS))
     cmds.add_parser("audit",help="Screen a local page. Use audit --help for options")
@@ -126,7 +126,7 @@ def classify(args):
     print("Why:",", ".join(decision["reasons"]))
     print(" ".join(decision["checks"]))
     if decision["guides"]:
-        print("ss-frontend/references/"," · ".join(k+".md" for k in decision["guides"]))
+        print(" · ".join(frontend.guide_path(k).as_posix() for k in decision["guides"]))
     for term in decision["resources"]:
         library(term)
     if args.read:
@@ -136,9 +136,7 @@ def classify(args):
             print(guide_text(key))
 
 def guide_text(key):
-    if key not in (*frontend.RECIPES, "figma","preserve"):
-        raise ValueError("Unknown guide")
-    return (ROOT/"skills"/"ss-frontend"/"references"/(key+".md")).read_text(encoding="utf8")
+    return (ROOT/"skills"/frontend.guide_path(key)).read_text(encoding="utf8")
 
 def diagnose(args):
     root=Path.home().resolve() if args.shared else args.target
@@ -189,17 +187,18 @@ def snippet(item):
     return 0
 
 def library(query,guide=False):
-    path = skill_file('design-library/catalog.md')
-    lines = path.read_text(encoding='utf8').splitlines()
     terms = query.strip().casefold()
     terms = {'shancn/ui':'shadcn/ui', 'sprite-stacking':'sprite stacking',
              'cloudlab':'cloud lab', 'liquid-glass':'liquid glass',
              'visulaize':'visualize', '3d':'worlds'}.get(terms, terms)
+    reference = frontend.ALIASES.get(terms.lstrip("/$"))
+    if reference:
+        terms = frontend.REFERENCES[reference][0].casefold()
     if guide:
-        key={"shadcn/ui":"shadcn","@lucasmarkes/hairline":"hairline","@astryxdesign/core":"astryx"}.get(terms,terms)
-        if key not in frontend.RECIPES: raise ValueError("Choose astryx, shadcn or hairline for --guide.")
+        key=reference or {"shadcn/ui":"shadcn","@lucasmarkes/hairline":"hairline","@astryxdesign/core":"astryx"}.get(terms,terms)
         print(guide_text(key))
         return
+    lines = skill_file('design-library/catalog.md').read_text(encoding='utf8').splitlines()
     groups = {s[3:].casefold() for s in lines if s.startswith('## ')}
     matches = 0
     group = ''

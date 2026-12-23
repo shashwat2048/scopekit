@@ -14,6 +14,7 @@ ROOT=BASE.parent
 sys.path[:0]=[str(ROOT),str(BASE)]
 from engine.skills import CARDS, guide, load, PROFILES
 from engine.router import route
+from engine.frontend import guide_path, REFERENCES
 from lab import create
 
 def read_data(stem):
@@ -67,8 +68,16 @@ def measure(encoding=None):
     for task,primary,readonly,guides in frontend:
         r=route(task)
         front_pass+=int([next(iter(r["skills"]),None),r["read_only"],sorted(r["guides"])]==[primary,readonly,sorted(guides)])
+    resources=read_data("resources")
+    resource_pass=0
+    for task,primary,readonly,key in resources:
+        r=route(task)
+        expected=[primary,readonly,[key] if key else [],[REFERENCES[key][0]] if key else []]
+        resource_pass+=int([next(iter(r["skills"]),None),r["read_only"],r["guides"],r["resources"]]==expected)
     core=guide(sorted(CARDS),".scopekit")
     results=dict(profiles={k:size(guide(sorted(v),".scopekit")) for k,v in PROFILES.items()},
+                 personal_profiles={k:size(guide(sorted(v),"~/.scopekit")) for k,v in PROFILES.items()},
+                 resource_checks={"passed":resource_pass,"total":len(resources)},
                  frontend_checks={"passed":front_pass,"total":len(frontend)},
                  route_checks={"passed":passing,"total":len(cases)},
                  all_workflow_bodies=size("".join(load(name) for name in sorted(CARDS))),scenarios={})
@@ -80,9 +89,18 @@ def measure(encoding=None):
         results["map_output"]=size(invoke("map"))
         results["focused_find"]=size(invoke("find","reserve"))
         results["app_source"]=size("".join(p.read_text(encoding="utf8") for p in sorted((repo/"catalog").glob("*.py"))))
+    def payload(task):
+        decision=route(task)
+        picks,keys=decision["skills"],decision["guides"]
+        bodies="".join(load(n) for n in picks)
+        guides="".join((ROOT/"skills"/guide_path(k)).read_text(encoding="utf8") for k in keys)
+        return {"selected":picks,"guides":keys,"core_plus_selection":size(core+bodies+guides)}
     for scenario in read_data("scenarios"):
-        picks=route(scenario["task"])["skills"]
-        results["scenarios"][scenario["id"]]={"selected":picks,"core_plus_selection":size(core+"".join(load(n) for n in picks))}
+        results["scenarios"][scenario["id"]]=payload(scenario["task"])
+    results["focused"]={}
+    for task,_,_,key in resources:
+        if key and key not in results["focused"]:
+            results["focused"][key]=payload(task)
     return results
 
 if __name__=="__main__":
@@ -108,4 +126,4 @@ if __name__=="__main__":
             encoding=tiktoken.get_encoding("o200k_base")
         result=measure(encoding)
         print(json.dumps(result,indent=2))
-        if any(result[k]["passed"]!=result[k]["total"] for k in ("route_checks","frontend_checks")): sys.exit(1)
+        if any(result[k]["passed"]!=result[k]["total"] for k in ("route_checks","frontend_checks","resource_checks")): sys.exit(1)

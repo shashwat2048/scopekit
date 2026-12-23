@@ -46,7 +46,10 @@ class Frontend(unittest.TestCase):
                 self.assertTrue((p.parent/ref).is_file(),(p,ref))
 
     def test_catalog(self):
-        self.assertEqual(len(self.cli('library').splitlines()),24)
+        catalog = self.cli('library').splitlines()
+        self.assertEqual(len(catalog), 29)  # original 24 plus five focused references
+        old = ['UI Unslop', 'Impeccable', 'Dimensional Drawing', 'Astryx', 'shadcn/ui', 'Canvas UI', 'Liquid Glass', 'Looseleaf', 'GSAP', 'Tegaki', 'Hairline', 'ascii.rest', 'css-doodle', 'Spectral.js', 'GLSL Studies', 'MapToPoster', 'Three.js', 'Pixelcore', 'Anatomy', 'Cloud Lab', 'Antialgorithm', 'Scrolltide AI Studio', 'Visualize', 'Sprite stacking / ply2d']
+        self.assertLessEqual(set(old), {re.search(r'\[([^\]]+)\]', row)[1] for row in catalog})
         self.assertEqual(len(self.cli('library','motion').splitlines()),4)
         self.assertIn('greensock',self.cli('library','gsap'))
         self.assertIn('shadcn-ui',self.cli('library','shadcn/ui'))

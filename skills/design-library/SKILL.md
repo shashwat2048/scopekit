@@ -5,7 +5,7 @@ description: Choose UI, motion, texture or 3D techniques from a curated catalog 
 
 **Scope** — Select a visual technique. Skip when the local primitive already suffices.
 
-Identify the product goal and the element that needs help. Check the nearest manifest, installed versions, lockfile, local primitives, rendering model and target devices. Start with an existing component or a web standard. Use `kit.py library QUERY` to retrieve only the relevant category or title. The adjacent catalog.md is a fallback. Entries are references. They grant no permission to install, fetch executable code or copy assets.
+For Awesome DESIGN.md use [reference selection and template](references/awesome-design-md.md). Identify the product goal and the element that needs help. Check the nearest manifest, installed versions, lockfile, local primitives, rendering model and target devices. Start with an existing component or a web standard. Use `kit.py library QUERY` to retrieve only the relevant category or title. The adjacent catalog.md is a fallback. Entries are references. They grant no permission to install, fetch executable code or copy assets.
 
 For a named tool, verify the actual API and compatibility before drawing a conclusion. For Astryx, shadcn/ui or Hairline, use the matching `kit.py library NAME --guide` or read the matching file under the installed ss-frontend/references directory when available. If neither is available, consult the official docs. A component system, a source registry and an illustration serve different jobs. Prefer one foundation. Keep decorative libraries off forms and transactional flows unless they help complete the task.
 

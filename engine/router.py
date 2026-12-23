@@ -1,7 +1,7 @@
 """Explainable routing hints. No network, LLM, prompt storage or task execution."""
 import re
 from .skills import CARDS
-from .frontend import signals
+from .frontend import REFERENCES, references, signals
 
 MODES = ("quick", "standard", "investigation", "architecture", "design", "debugging", "audit", "readiness")
 MODE_DEFAULT = {"architecture":"architect","design":"designer","debugging":"diagnose",
@@ -29,6 +29,7 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     # A requested reviewer is a stage. Its name alone must not turn a build into an audit.
     t = re.sub(r"(?<!\S)[/$](?:ui-review|ss-review|security-review)\b", " ", t)
     t = t.replace("websitecontent", "website content")
+    t, hints = references(t)
     recipes,visual_tools,figma,visual = signals(t)
     sensitive = has(r"permissions?|passwords?|secrets?|security|authentication|auth|authorization|oauth|tenant|access control|roles?|login|csrf|session (?:cookie|token|fixation|store)|privacy|token leak")
     data = has(r"concurren\w*|race(?:s| condition)?|charge\w*|debit\w*|finance|monetary|payments?|money|billing|ledger|refunds?|retry|retries|idempoten\w*|settlement\w*|webhooks?|duplicate (?:event|order|write|job)s?|deadlocks?|migration\w*|schema|backfill|transaction\w*|data loss|oversell\w*")
@@ -37,6 +38,9 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     high = data or sensitive or destructive or pathrisk
     ui = visual or has(r"css|html|ui|ux|style|button\w*|forms?|screen\w*|client|browser|navbar|pages?|layout|website|site|frontend|front.end|react|tailwind|next\.?js|components?|responsive|dashboard|mobile|navigation|accessibility|a11y|seo|og image|favicon|focus ring|modal|interface|typography|landing page|visual|animation\w*|motion|kiosk") or bool(re.search(r"\.(?:tsx|jsx|css|vue|svelte|html)(?: |$)|(?:^|[ /])(?:ui|web|frontend|components)/",f))
     be = has(r"back.end|backend|apis?|server|rest endpoint|endpoints?|graphql|django|database|data model|worker\w*|queues?|postgres\w*|celery|redis|cache|sql|serializer\w*|grpc|microservice\w*|cloud function|webhook\w*|kafka|orm|n\+1|rate limit\w*") or bool(re.search(r"(?:^|[ /])(?:api|server|backend|models|views|workers|migrations|serializers|tasks)(?:/|\.)",f))
+    if ((be or data or pathrisk) and not ui) or has(r"logs?|stack trace"):
+        hints = []
+    ui = ui or bool(hints)
     both = has(r"full[ -]?stack|end.to.end|across (?:both|layers)|wire .* to .*api") or (ui and be)
     context = "ss-fullstack" if both else "ss-frontend" if ui else "backend-systems" if be or data or pathrisk else None
     review = has(r"review|audit|critique|check (?:the )?diff|look for gaps|inspect (?:this |the )?(?:diff|pr)|roast|assess")
@@ -72,6 +76,14 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     all_pages = has(r"(?:all|every|each)(?: the| website| site| existing)* (?:pages?|routes?|screens?)|multi.page|site.wide|entire (?:site|website)")
     docs = has(r"readme|handoff|hand.off|changelog|documentation|write (?:the )?docs|document (?:the |this )?\w+")
     explicit_read = has(r"explain|teach|walk me through|why|how (?:does|can|do|should|would|could)|investigate|diagnose|what causes|what changed|trace|analyze|analyse|summari[zs]e")
+    # A resource supplies guidance, never write permission or a tool invocation.
+    owners = list(dict.fromkeys(REFERENCES[key][1] for key in hints))
+    if review and "ss-frontend" in owners and has(r"(?:build|implement|create) .+ (?:and|then) (?:review|critique|audit)"):
+        repair = True
+        if not readonly:
+            review = False
+    if hints and not repair:
+        readonly = True
     reasons = []
     def choose(which, primary, reason):
         reasons.append(reason)
@@ -95,8 +107,13 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     elif compare_tools and not review:
         m, main = choose("design","design-library","compare named UI choices")
         if not has(r"then (?:build|implement|apply|create)|and (?:build|implement|apply|create)"): readonly=True
+    elif owners == ["ui-review"] and not (repair or both or explicit_read or plan or architecture or docs):
+        m, main = choose("audit","ui-review","requested interaction or checklist")
     elif review or (ui and ui_critique and not art and not motion and not design_work and not repair):
         m, main = choose("audit","security-review" if sensitive else "ui-review" if ui and (ui_critique or not both) else "ss-review","review scope")
+    elif owners and not (both or high or bug or architecture or plan or explicit_read or docs or perf):
+        first = next((k for k in ("designer", "ss-frontend") if k in owners), owners[0])
+        m, main = choose("standard" if first=="ss-frontend" else "design", first, "requested reference")
     elif design_work and not bug and not both and not plan and not explicit_read:
         m, main = choose("design","ss-frontend","improve a rendered screen")
     elif has(r"tdd|test.first|failing test"):
@@ -163,7 +180,7 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
     add(main)
     if m!="quick" and main not in {"sharpen","teach","why","how","repo-map","unslop","docs"}:
         if sensitive: add("security-review")
-        if high and (data or pathrisk) and context!="backend-systems" and not ui_critique: add("backend-systems")
+        if high and (data or pathrisk) and context!="backend-systems" and (both or not ui_critique): add("backend-systems")
         if main=="designer":
             if (repair or has(r"redesign")) and not readonly: add("ss-frontend")
             if motion: add("animator")
@@ -179,6 +196,13 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         if high and not picks: add("ss-review")
     if manual:
         picks = requested.copy()
+        if both and (data or pathrisk):
+            # Preserve the named lead and reserve space for the service and contract.
+            picks = picks[:1]
+            add("backend-systems")
+            add("ss-fullstack")
+            for key in requested:
+                add(key)
         # A critique of requested implementation is a final step, unless explicitly read-only.
         if "ss-frontend" in picks and len(picks)>1 and not readonly:
             stages = ["designer","ss-frontend","animator","ui-review"]
@@ -190,6 +214,14 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         add("ui-review")
     elif main=="ss-frontend" and "hairline" in recipes:
         add("animator")
+    if owners and m!="quick" and (main in owners or manual) and not (both or high):
+        for owner in owners:
+            add(owner)
+        if not readonly:
+            picks.sort(key=lambda k: -1 if k=="designer" else 1 if k=="ui-review" else 0)
+    if len(picks)>3:
+        reasons.append("defer remaining workflows")
+        picks = picks[:2]+["ui-review"] if picks[-1]=="ui-review" else picks[:3]
     if not repair and set(picks) & {"ss-review","ui-review","security-review"}:
         readonly=True
     if "interrogate" in picks or "sharpen" in picks:
@@ -200,6 +232,12 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         if figma: guides.append("figma")
         if all_pages or content_lock: guides.append("preserve")
     if m=="quick" or not set(names).intersection({"design-library","ss-frontend"}): visual_tools=[]
+
+    for key in hints:
+        label, owner, _ = REFERENCES[key]
+        if owner in picks:
+            guides.append(key)
+            visual_tools.append(label)
 
     checks = ["Read only. Cite evidence and gaps."] if readonly else ["Review the real diff and verify the affected behavior."]
     if figma and not readonly:
@@ -215,6 +253,8 @@ def route(task, names=None, paths=(), mode=None, manual=None, stack=None):
         if figma and readonly: checks.append("Inspect existing Figma evidence. Do not edit the file.")
         if figma and not readonly: checks.append("Check Figma write access and output scope. Verify editable frames and return real links or state the blocker.")
         if design_work or art: checks.append("Compare the first viewport and one real action before and after.")
+    if "playwright-cli" in guides: checks.append("Check Escape and focus return on a safe fixture.")
+    if "image-to-code" in guides: checks.append("Compare the supplied reference and render at matching dimensions.")
     if unavailable: reasons.append("not installed: "+", ".join(unavailable))
     return dict(mode=m,risk="high" if high else "low" if m=="quick" else "normal",
                 read_only=bool(readonly),skills=picks,reasons=reasons,checks=checks,guides=guides,resources=visual_tools)

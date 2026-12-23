@@ -5,7 +5,7 @@ description: Critique rendered UI for generic styling, hierarchy, accessibility,
 
 **Scope** — Critique rendered UI. Skip when reviewing prose or service code.
 
-Honor the requested mode. For review only, leave files unchanged. For implementation, correct confirmed problems within scope and repeat the checks. Use the [designer checklist](../designer/craft.md) for relevant screens. Do not invoke the pstack prose editor for visual critique.
+For named checks use [Web Design Guidelines](references/web-design-guidelines.md) or [Playwright CLI](references/playwright-cli.md). Honor the requested mode. For review only, leave files unchanged. For implementation, correct confirmed problems within scope and repeat the checks. Use the [designer checklist](../designer/craft.md) for relevant screens. Do not invoke the pstack prose editor for visual critique.
 
 For a redesign compare source and result side by side at identical sizes. Verify all promised pages and locked content. For an editable design inspect the layer hierarchy and prototype links. For a screenshot alone report what is visible. Do not infer page completeness, motion or interaction from a still.
 

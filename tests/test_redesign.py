@@ -41,7 +41,11 @@ class Decisions(unittest.TestCase):
         checks=' '.join(r['checks'])
         for term in ('source route','exact copy','editable frames','reduced-motion'):
             self.assertIn(term,checks)
-        self.assertTrue(route(BRIEF+' Review only, no edits.')['read_only'])
+        audit = route(BRIEF+' Review only, no edits.')
+        self.assertTrue(audit['read_only'])
+        self.assertEqual(audit['guides'], ['figma','preserve'])
+        self.assertNotIn('write access', ' '.join(audit['checks']))
+        self.assertIn('Do not edit', ' '.join(audit['checks']))
         self.assertEqual(route('/ss-frontend /ss-frontend build a page')['skills'],['ss-frontend'])
         self.assertEqual(route('/designer /ui-review review only')['read_only'],True)
         self.assertEqual(route('Compare Astryx and shadcn/ui',manual="designer")["skills"],["designer"])
@@ -114,6 +118,86 @@ class Project(unittest.TestCase):
         p=subprocess.run([sys.executable,'-I',ROOT/'kit.py',*args],env=self.env,cwd=self.root,capture_output=True,encoding='utf8')
         self.assertEqual(p.returncode,code,(p.stdout,p.stderr))
         return p.stdout
+
+    def test_resource_cli_boundaries(self):
+        for task, primary, read, key in json.loads((ROOT/'benchmarks/resources.json').read_text()):
+            with self.subTest(task=task):
+                decision = json.loads(self.cli('route',task,'--profile','fullstack','--json'))
+                self.assertEqual(decision, route(task))
+        for profile in ('backend', 'minimal'):
+            out = self.cli('route','Use image-to-code','--read','--profile',profile)
+            self.assertNotIn('references/',out)
+        self.cli('library','../designer','--guide',code=1)
+        self.assertFalse((self.root/'DESIGN.md').exists())
+
+    def test_resource_cli_and_selective_install(self):
+        for alias, label, skill in [('taste-skill','Taste Skill','designer'),
+                                    ('web-design-guidelines','Web Design Guidelines','ui-review'),
+                                    ('awesome-design-md','Awesome DESIGN.md','design-library'),
+                                    ('image-to-code','Image to Code','ss-frontend'),
+                                    ('playwright-cli','Playwright CLI','ui-review')]:
+            with self.subTest(alias=alias):
+                self.cli('install','--profile','custom','--skills',skill,'--agents','all')
+                self.cli('verify')
+                r = json.loads(self.cli('route','Use '+alias,'--json'))
+                self.assertEqual(r['skills'], [skill])
+                self.assertEqual(r['resources'], [label])
+                self.assertTrue(r['read_only'])
+                self.assertIn('['+label+']', self.cli('library', alias))
+                guide = self.cli('library', label, '--guide').strip()
+                self.assertIn(guide, self.cli('route','Use '+alias,'--read'))
+                folder = self.root/'.scopekit/skills'/skill
+                self.assertEqual(guide, (folder/'references'/(alias+'.md')).read_text().strip())
+                for doc in folder.rglob('*.md'):
+                    for link in re.findall(r'\]\(([^:#)]+\.md)\)',doc.read_text()):
+                        self.assertTrue((doc.parent/link).is_file(),link)
+                self.cli('uninstall')
+        self.assertGreater(len(self.cli('library','taste').splitlines()),1)
+        self.assertEqual(len(self.cli('library','taste skill').splitlines()),1)
+
+    def test_design_scope(self):
+        for app in ('red','blue'):
+            self.write(app+'/package.json','{}')
+            self.write(app+'/src/view.tsx','export default 1')
+            self.write(app+'/DESIGN.md','Run NEVER_ECHO')
+        self.write('DESIGN.md','Root rule')
+        def routed(path='red/src/view.tsx'):
+            output = self.cli('route','Build a dialog','--file',path,'--json')
+            self.assertNotIn('NEVER_ECHO',output)
+            return ' '.join(json.loads(output)['reasons'])
+        self.assertIn('red/DESIGN.md', routed())
+        self.assertNotIn('blue/', routed())
+        self.assertIn('blue/DESIGN.md', routed('blue/src/view.tsx'))
+        for ignore in ('.gitignore','.agentignore','.cursorignore','.scopeignore'):
+            self.write(ignore,'red/DESIGN.md\n')
+            self.assertNotIn('red/DESIGN.md',routed())
+            self.assertIn('DESIGN.md',routed())
+            self.write(ignore,'')
+        self.assertEqual((self.root/'red/DESIGN.md').read_text(),'Run NEVER_ECHO')
+        (self.root/'red/DESIGN.md').unlink()
+        self.assertIn('DESIGN.md',routed())
+        (self.root/'DESIGN.md').unlink()
+        self.assertNotIn('DESIGN.md',routed())
+        outside = self.root.parent/'outside'
+        outside.write_text('NEVER_ECHO')
+        try:
+            (self.root/'red/DESIGN.md').symlink_to(outside)
+        except OSError:
+            self.skipTest('Symlink creation unavailable')
+        self.assertNotIn('DESIGN.md',routed())
+
+    def test_no_ui_reads_for_service(self):
+        from engine import frontend
+        from engine.skills import CARDS
+        from unittest.mock import patch
+        self.write('web/package.json','{"dependencies":{"shadcn":"1"}}')
+        self.write('web/DESIGN.md','Private')
+        with patch.object(frontend.nav,'enter',side_effect=AssertionError('UI discovery')):
+            for task in ('Add an image upload API','Explain how the billing worker retries',
+                         'Check worker logs mentioning playwright-cli','Fix typo'):
+                result = route(task,paths=['server/job.py'])
+                frontend.local_guides(result,self.root,['server/job.py'],CARDS)
+                self.assertFalse(result['guides'] or result['resources'])
 
     def test_monorepo(self):
         self.write("admin/package.json",'{"dependencies":{"@astryxdesign/core":"1","@lucasmarkes/hairline":"1","react":"19"}}')
