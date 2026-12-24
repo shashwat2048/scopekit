@@ -86,3 +86,15 @@ def load(name):
     if not text.startswith(f"---\nname: {name}\ndescription: ") or "\n---\n" not in text[4:]:
         raise ValueError("Malformed skill: " + name)
     return text
+
+def references(name):
+    """Map each companion note's short name to its Markdown file."""
+    load(name)
+    folder = ROOT/"skills"/name
+    return {p.stem: p for p in sorted(folder.rglob("*.md")) if p.name != "SKILL.md"}
+
+def reference(name, key):
+    notes = references(name)
+    if key not in notes:
+        raise ValueError(f"No reference {key} in {name}. Available: " + (", ".join(notes) or "none"))
+    return notes[key].read_text(encoding="utf-8")

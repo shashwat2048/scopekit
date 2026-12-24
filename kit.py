@@ -16,7 +16,7 @@ import re
 import subprocess
 from engine import VERSION, nav, install, frontend, parity
 from engine.router import MODES, route
-from engine.skills import PROFILES, CARDS, load, select
+from engine.skills import PROFILES, CARDS, load, reference, references, select
 
 
 def parser():
@@ -73,6 +73,7 @@ def parser():
     output.add_argument("--read",action="store_true",help="Print only selected bundled instructions")
     a=cmds.add_parser("skills",help="List optional workflows or read one by name")
     a.add_argument("name",nargs="?",choices=sorted(CARDS))
+    a.add_argument("--ref",metavar="NOTE",help="Print one companion note of the named workflow")
     a.add_argument("--profile",choices=list(PROFILES),default="fullstack")
     a=cmds.add_parser("parity",help="Compare two trusted HTML files or dedicated snapshot directories")
     a.add_argument("before",type=Path)
@@ -140,6 +141,27 @@ def classify(args):
 def guide_text(key):
     return (ROOT/"skills"/frontend.guide_path(key)).read_text(encoding="utf8")
 
+def scope_present(base,shared):
+    """Aware installs no bundle, so check the receipt too."""
+    if (base/".scopekit/bundle.json").exists(): return True
+    try: return install.inspect_state(base,shared)[1] is not None
+    except (ValueError,OSError): return False
+
+def cursor_rules(bases):
+    """Cursor rule files are pasted by hand, so updates never refresh them."""
+    from engine.instructions import MAX_ENTRIES, text_file
+    try: current=install.awareness().strip()
+    except (ValueError,OSError): current=None
+    for base in bases:
+        folder=base/".cursor/rules"
+        if not folder.is_dir() or folder.is_symlink() or folder.parent.is_symlink(): continue
+        for path in sorted(p for p in folder.iterdir() if p.suffix in (".md",".mdc"))[:MAX_ENTRIES]:
+            try: text=text_file(path).replace("\r\n","\n")
+            except (ValueError,OSError): continue
+            if "scopekit" not in text.casefold(): continue
+            if current and current in text: print("Cursor rule current:",path)
+            else: print("Check Cursor rule:",path,"mentions ScopeKit but differs from this release's Aware rule.")
+
 def diagnose(args):
     root=Path.home().resolve() if args.shared else args.target
     print("Agent hints:",", ".join(install.detect(args.target)))
@@ -162,9 +184,11 @@ def diagnose(args):
             if overlap: print("Possible duplicate:",path,", ".join(sorted(overlap)))
         for key in ("AGENTS.override.md",".codex/AGENTS.override.md",".claude/rules/ss-dev-guide.md"):
             if (base/key).is_file(): print("Check precedence:",base/key)
+    home=Path.home().resolve()
+    cursor_rules(sorted({args.target,home}))
+    if args.target!=home and scope_present(home,True) and scope_present(args.target,False):
+        print("Both scopes detected. Prefer one instruction source per agent.")
     if not args.shared:
-        if (Path.home()/'.scopekit/bundle.json').exists() and (root/'.scopekit/bundle.json').exists():
-            print("Both scopes detected. Prefer one instruction source per agent.")
         if nav.enter(args.target):
             names=nav.inventory()[0]
             nav.health(names)
@@ -241,7 +265,16 @@ def main():
     if args.cmd=="route": return classify(args)
     if args.cmd=="doctor": return diagnose(args)
     if args.cmd=="skills":
-        if args.name: print(load(args.name))
+        if args.ref:
+            if not args.name: raise ValueError("Name a workflow before --ref, such as skills backend-systems --ref risk")
+            print(reference(args.name,args.ref))
+        elif args.name:
+            print(load(args.name))
+            notes=references(args.name)
+            if notes:
+                # Links in the body are relative. Callers usually run from another project.
+                print(f"References: {', '.join(notes)}. Print one with skills {args.name} --ref NOTE")
+                print("Folder:",skill_file(args.name))
         else:
             for n in select(args.profile): print(f"{n:20} {CARDS[n][0]}")
         return

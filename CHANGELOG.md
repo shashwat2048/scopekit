@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.1 · reachable failure checks
+
+- Print companion notes with `skills NAME --ref NOTE`. `skills NAME` now lists its notes and their folder, so relative links work from any project.
+- Lead the Aware rule with payment, inventory, retry and concurrency checks. It now tells agents to prefer a project's own tools and same-named skills.
+- Make `doctor` report a project install that overlaps a personal Aware rule, and Cursor rule files that differ from the current Aware rule.
+- Add a single README prompt for upgrading an existing setup.
+
+Refresh a personal Aware install with `update --global`, then replace any copy pasted into Cursor. The effect of these changes on agent results is unmeasured.
+
 ## 2.1.0 · personal awareness
 
 - Add an optional personal rule with command examples and task cues. It uses the trusted checkout directly, without installing workflows or generating a map.

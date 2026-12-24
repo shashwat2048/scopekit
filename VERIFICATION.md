@@ -1,4 +1,16 @@
-# ScopeKit 2.1.0 verification
+# ScopeKit 2.1.1 verification
+
+24 December 2026 · tag `v2.1.1`
+
+**Local checks on macOS arm64.** Python 3.10.22, 3.13.3 and 3.14.5 each ran 109 tests with no failures and two optional browser skips. The browser tests then passed separately with Chromium on Python 3.14.5. The consistency check, offline benchmark report, Orderdesk report and release archive also passed.
+
+**Upgrades.** In a disposable home, an Aware install moved from 2.1.0 to 2.1.1 with `update --global`. Personal text above and below the managed section was kept. The steps in the README upgrade prompt were also rehearsed on personal and project installs from 1.3.1 and 2.0.0.
+
+**Hosted CI.** The tag is created only after every job passes on its commit. See the [workflow runs](https://github.com/shashwat2048/scopekit/actions/workflows/ci.yml) for Linux, macOS and Windows results.
+
+**Not checked.** No live client session has tested whether the reworded Aware rule changes what an agent does. Effects on correctness, tokens, time and cost are unmeasured. `doctor` cannot see text pasted into Cursor User Rules.
+
+## Historical 2.1.0 verification
 
 24 December 2026 · revision `216d329` · tag `v2.1.0`
 

@@ -16,7 +16,7 @@ ScopeKit helps your coding agent navigate a repository, find the relevant code, 
 | 📦 [Complete](#complete) | One project, or a team sharing a repo | Project instructions and all 27 workflows |
 | ⚡ [Standalone](#standalone) | Trying it once | Nothing beyond the ScopeKit checkout |
 
-You need Git, Python 3.10+ and an agent that can run terminal commands. These instructions cover 2.1.0. Already using ScopeKit? [Upgrade with one prompt](#upgrade-to-the-latest-version).
+You need Git, Python 3.10+ and an agent that can run terminal commands. These instructions cover 2.1.1. Already using ScopeKit? [Upgrade with one prompt](#upgrade-to-the-latest-version).
 
 ### Aware (recommended)
 
@@ -28,12 +28,12 @@ Set up ScopeKit Aware for me across projects. Do not change this project.
 1. Check for Git and Python 3.10+. Stop if either is missing.
 2. Clone https://github.com/shashwat2048/scopekit to ~/scopekit.
    If it exists, confirm its origin is that repository and reuse it.
-   If it is older than 2.1.0 with no local changes on main, run
+   If it is older than 2.1.1 with no local changes on main, run
    git pull --ff-only. Never overwrite local work.
 3. Read kit.py and engine/install.py there before running them. Below,
    KIT means: python3 -I ~/scopekit/kit.py
    On Windows: py -3 -I "$HOME\scopekit\kit.py"
-   Run KIT --version. Stop if it is below 2.1.0.
+   Run KIT --version. Stop if it is below 2.1.1.
 4. Run KIT doctor --global to detect my clients and any existing install.
    Check this project's AGENTS.md, .claude/rules and .scopekit for
    ScopeKit content too. Report any overlap and leave it in place.
@@ -63,12 +63,12 @@ Set up ScopeKit Complete in this Git project only.
 1. Check for Git and Python 3.10+. Stop if either is missing.
 2. Clone https://github.com/shashwat2048/scopekit.git to ~/scopekit,
    outside this project. If it exists, confirm its origin is that
-   repository and reuse it. If it is older than 2.1.0 with no local
+   repository and reuse it. If it is older than 2.1.1 with no local
    changes on main, run git pull --ff-only. Never overwrite local work.
 3. Read kit.py and engine/install.py there before running them. Below,
    KIT means: python3 -I ~/scopekit/kit.py
    On Windows: py -3 -I "$HOME\scopekit\kit.py"
-   Run KIT --version. Stop if it is below 2.1.0.
+   Run KIT --version. Stop if it is below 2.1.1.
 4. From the project root run KIT doctor and KIT doctor --global. If either
    shows a receipt or bundle, or .scopekit exists here, stop and explain
    my options. Do not change that install.
@@ -193,7 +193,7 @@ python3 -I "$SK" outline catalog/stock.py
 python3 -I "$SK" deps catalog/api.py
 python3 -I "$SK" tests catalog/stock.py
 python3 -I "$SK" changes --limit 8
-python3 -I "$SK" skills backend-systems
+python3 -I "$SK" skills backend-systems --ref risk
 ```
 
 Suggested tests are matched by path, so read the assertions before relying on them.
@@ -229,8 +229,8 @@ Upgrade my existing ScopeKit setup to the latest version.
    Otherwise run the same command without --dry-run, then
    KIT verify --global or KIT verify to match.
 7. If I use Cursor with a personal install, show me ~/.scopekit/CURSOR.md
-   to replace the older ScopeKit text in User Rules. Tell me if
-   ~/.cursor/rules also holds an old ScopeKit rule.
+   to replace the older ScopeKit text in User Rules. Then rerun
+   KIT doctor --global and tell me about any Cursor rule it flags.
 8. Report the old and new versions and what changed. Remind me to open
    a new chat.
 

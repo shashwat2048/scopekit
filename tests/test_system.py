@@ -9,6 +9,8 @@ import json
 import shutil
 
 KIT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(KIT))
+from engine.skills import references
 
 class KitTests(unittest.TestCase):
     def setUp(self):
@@ -114,6 +116,56 @@ class KitTests(unittest.TestCase):
         self.assertIn('designer',self.cli('skills'))
         self.cli('uninstall','--global')
         self.assertEqual(path.read_bytes(),original)
+
+    def test_awareness_leads_with_failure_checks(self):
+        rule=(KIT/'core/awareness.md').read_text(encoding='utf8')
+        self.assertLess(rule.index('--ref risk'),rule.index('find SYMBOL'))
+        self.assertIn("Prefer the project's own tools",rule)
+        # The rule must name a note that this release can print from another project.
+        note=self.cli('skills','backend-systems','--ref','risk')
+        self.assertIn('Race two cancellations',note)
+
+    def test_skill_references(self):
+        body=self.cli('skills','backend-systems')
+        self.assertIn('--ref NOTE',body)
+        self.assertIn('Folder: '+str(KIT/'skills'/'backend-systems'),body)
+        self.assertNotIn('References:',self.cli('skills','verification'))
+        for folder in (KIT/'skills').iterdir():
+            if not (folder/'SKILL.md').is_file(): continue
+            notes=[p for p in folder.rglob('*.md') if p.name!='SKILL.md']
+            self.assertEqual(set(references(folder.name).values()),set(notes),folder.name)
+        self.cli('skills','backend-systems','--ref','../../../README',expect=1)
+        self.cli('skills','verification','--ref','risk',expect=1)
+        self.cli('skills','--ref','risk',expect=1)
+
+    def test_doctor_scope_overlap(self):
+        both='Both scopes detected'
+        self.cli('install','--global','--profile','aware','--agents','codex')
+        self.assertNotIn(both,self.cli('doctor'))
+        self.assertNotIn(both,self.cli('doctor','--global',cwd=self.home))
+        self.cli('install','--agents','codex','--no-map')
+        self.assertIn(both,self.cli('doctor'))
+        self.assertIn(both,self.cli('doctor','--global'))
+        self.cli('uninstall','--global')
+        self.assertNotIn(both,self.cli('doctor'))
+
+    def test_doctor_cursor_rules(self):
+        folder=self.home/'.cursor/rules'
+        folder.mkdir(parents=True)
+        (folder/'style.mdc').write_text('Use tabs.')
+        self.assertNotIn('Cursor rule',self.cli('doctor','--global'))
+        rule=folder/'scopekit.mdc'
+        rule.write_text('Read ~/.scopekit/skills/NAME/SKILL.md for ScopeKit.')
+        before=rule.read_bytes()
+        for args in ((),('--global',)):
+            self.assertIn('Check Cursor rule: '+str(rule.resolve()),self.cli('doctor',*args))
+        self.assertEqual(rule.read_bytes(),before)
+        self.cli('install','--global','--profile','aware','--agents','cursor')
+        body=(self.home/'.scopekit/CURSOR.md').read_bytes()
+        rule.write_bytes(b'---\nalwaysApply: true\n---\n\n'+body+b'\nMy own line.\n')
+        report=self.cli('doctor','--global')
+        self.assertIn('Cursor rule current:',report)
+        self.assertNotIn('Check Cursor rule',report)
 
     def test_aware_switch_and_undo(self):
         self.cli('install','--global','--agents','codex','--profile','focused','--native','agents','--no-map')

@@ -27,7 +27,7 @@ Use `--profile focused --no-map` for just repo-map, backend-systems, ss-fullstac
 
 A clear local task needs no setup command, map, workflow or fixed number of reviews. Follow the project's rules and verify the affected behavior. A risky change can be small. For a wallet retry, identify the durable operation ID separately from the delivery ID, trace every writer and check replay, competing updates and recovery against committed state.
 
-Read one workflow from the trusted checkout with `python3 -I "$SK" skills NAME`. Resolve references beside `skills/NAME/SKILL.md`. Installed copies live under `.scopekit` or `~/.scopekit`. For uncertain work, consult the installed index or try `route`. The optional `--skill` pins a lead. A quoted task can name stages such as `/ss-frontend /ui-review /designer`. The router suggests at most three workflows, keeping service and contract evidence for risky mixed work. Client slash syntax can differ. A name never starts a browser, installs a package or authorizes a write.
+Read one workflow from the trusted checkout with `python3 -I "$SK" skills NAME`. It lists any companion notes, which you can print with `--ref`, such as `skills backend-systems --ref risk`. Installed copies live under `.scopekit` or `~/.scopekit`. For uncertain work, consult the installed index or try `route`. The optional `--skill` pins a lead. A quoted task can name stages such as `/ss-frontend /ui-review /designer`. The router suggests at most three workflows, keeping service and contract evidence for risky mixed work. Client slash syntax can differ. A name never starts a browser, installs a package or authorizes a write.
 
 ```sh
 python3 -I "$SK" route "Rename a local variable" --file web/Form.tsx
