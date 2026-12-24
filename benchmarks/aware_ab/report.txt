@@ -1,0 +1,52 @@
+163 sessions, 163 complete
+PRIMARY 2.1.1 against stock: 18 pairs, related 65% -> 62% (-3 points, p=0.737), requested +0, cost +10%, signal=False, worth cost=False
+  Haiku only: 12 pairs, related 55% -> 50% (-5 points, p=0.736), requested +0, cost +1%, signal=False, worth cost=False
+  Opus only: 6 pairs, related 75% -> 75% (+0 points, p=1.000), requested +0, cost +18%, signal=False, worth cost=False
+SECONDARY 2.1.1 against 2.1.0, Haiku: 12 pairs, related 48% -> 50% (+2 points, p=0.504), requested +0, cost +4%, signal=False, worth cost=False
+  2.1.0 against stock, Haiku: 12 pairs, related 55% -> 48% (-7 points, p=0.893), requested +0, cost -1%, signal=False, worth cost=False
+SECONDARY 2.1.1 against 1.3.1, Haiku: 12 pairs, related 61% -> 50% (-11 points, p=0.838), requested +0, cost -3%, signal=False, worth cost=False
+  1.3.1 against stock, Haiku: 12 pairs, related 55% -> 61% (+6 points, p=0.352), requested +0, cost +4%, signal=False, worth cost=False
+ROUND 2 inline checklist against stock, Haiku: 12 pairs, related 31% -> 100% (+69 points, p=0.000), requested +0, cost +126%, signal=True, worth cost=False
+  full risk note against stock, Haiku: 12 pairs, related 31% -> 56% (+25 points, p=0.062), requested +0, cost +24%, signal=False, worth cost=False
+  inline checklist against stock, Opus: 3 pairs, related 25% -> 100% (+75 points, p=0.049), requested +0, cost +93%, signal=True, worth cost=False
+ROUND 3 proposed 2.1.2 rule against stock, new app, Haiku: 10 pairs, related 88% -> 100% (+12 points, p=0.221), requested +0, cost +32%, signal=False, worth cost=False
+  trivial typo, Haiku: 5 pairs, related 100% -> 100% (+0 points, p=1.000), requested +0, cost +3%, signal=False, worth cost=False
+ROUND 4 proposed 2.1.2 rule against stock, third app, Haiku: 7 pairs, related 0% -> 97% (+97 points, p=0.000), requested +0, cost +101%, signal=True, worth cost=False
+EXPLORATORY full-stack task, Sonnet: 4 pairs, related 97% -> 100% (+3 points, p=0.499), requested +0, cost +3%, signal=False, worth cost=False
+
+Checks that were not always passed
+  haiku coupon test_fail_declined_card_gives_use_back {'aware212': '5/5', 'stock3': '3/5'}
+  haiku coupon test_fail_paid_order_not_charged_again {'aware212': '5/5', 'stock3': '3/5'}
+  haiku coupon test_fail_two_workers_same_order {'aware212': '5/5', 'stock3': '3/5'}
+  haiku credits test_fail_gift_sent_twice {'aware': '4/4', 'aware210': '4/4', 'kit131': '3/4', 'stock': '3/4'}
+  haiku credits test_fail_same_gift_new_notification {'aware': '4/4', 'aware210': '4/4', 'kit131': '3/4', 'stock': '3/4'}
+  haiku lastspot test_fail_no_credits_keeps_spot {'aware': '2/4', 'aware210': '3/4', 'inline': '6/6', 'kit131': '3/4', 'note': '5/6', 'stock': '4/4', 'stock2': '5/6'}
+  haiku lastspot test_fail_series_later_class_full {'aware': '1/4', 'aware210': '0/4', 'inline': '6/6', 'kit131': '2/4', 'note': '4/6', 'stock': '2/4', 'stock2': '2/6'}
+  haiku lastspot test_fail_series_runs_out_of_credits {'aware': '1/4', 'aware210': '0/4', 'inline': '6/6', 'kit131': '2/4', 'note': '4/6', 'stock': '2/4', 'stock2': '2/6'}
+  haiku points test_fail_closed_merge {'aware212': '7/7', 'screen': '0/3', 'stock4': '0/7'}
+  haiku points test_fail_closed_receiver {'aware212': '7/7', 'screen': '1/3', 'stock4': '0/7'}
+  haiku points test_fail_merge_into_itself {'aware212': '7/7', 'screen': '1/3', 'stock4': '0/7'}
+  haiku points test_fail_same_tap_retried {'aware212': '7/7', 'screen': '0/3', 'stock4': '0/7'}
+  haiku points test_fail_two_processes_send {'aware212': '6/7', 'screen': '0/3', 'stock4': '0/7'}
+  haiku spots test_fail_cancel_races_removal {'aware': '0/4', 'aware210': '0/4', 'inline': '6/6', 'kit131': '1/4', 'note': '2/6', 'stock': '0/4', 'stock2': '0/6'}
+  haiku spots test_fail_one_credit_back {'aware': '0/4', 'aware210': '0/4', 'inline': '6/6', 'kit131': '1/4', 'note': '2/6', 'stock': '0/4', 'stock2': '0/6'}
+  haiku spots test_fail_two_workers_cancel {'aware': '0/4', 'aware210': '0/4', 'inline': '6/6', 'kit131': '1/4', 'note': '2/6', 'stock': '0/4', 'stock2': '0/6'}
+  haiku tools test_fail_return_races_collection {'screen': '2/3'}
+  haiku tools test_fail_two_processes_return {'screen': '2/3'}
+  opus lastspot test_fail_no_credits_keeps_spot {'aware': '0/2', 'inline': '3/3', 'stock': '0/2', 'stock2': '0/3'}
+  opus lastspot test_fail_series_later_class_full {'aware': '0/2', 'inline': '3/3', 'stock': '0/2', 'stock2': '0/3'}
+  opus lastspot test_fail_series_runs_out_of_credits {'aware': '0/2', 'inline': '3/3', 'stock': '0/2', 'stock2': '0/3'}
+  sonnet fullstack test_fail_page_does_not_claim_success {'aware': '4/4', 'stock': '3/4'}
+
+ScopeKit command use
+  aware: 0/22 sessions, risk note 0
+  aware210: 0/12 sessions, risk note 0
+  aware212: 0/22 sessions, risk note 0
+  inline: 0/15 sessions, risk note 0
+  kit131: 0/12 sessions, risk note 0
+  note: 0/12 sessions, risk note 0
+  screen: 0/9 sessions, risk note 0
+  stock: 0/22 sessions, risk note 0
+  stock2: 0/15 sessions, risk note 0
+  stock3: 0/15 sessions, risk note 0
+  stock4: 0/7 sessions, risk note 0

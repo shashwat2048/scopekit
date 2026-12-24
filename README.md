@@ -16,11 +16,11 @@ ScopeKit helps your coding agent navigate a repository, find the relevant code, 
 | 📦 [Complete](#complete) | One project, or a team sharing a repo | Project instructions and all 27 workflows |
 | ⚡ [Standalone](#standalone) | Trying it once | Nothing beyond the ScopeKit checkout |
 
-You need Git, Python 3.10+ and an agent that can run terminal commands. These instructions cover 2.1.1. Already using ScopeKit? [Upgrade with one prompt](#upgrade-to-the-latest-version).
+You need Git, Python 3.10+ and an agent that can run terminal commands. These instructions cover 2.1.2. Already using ScopeKit? [Upgrade with one prompt](#upgrade-to-the-latest-version).
 
 ### Aware (recommended)
 
-Your agent gets one [short rule](core/awareness.md) saying where ScopeKit is and when it can help. It then decides for itself when to use it.
+Your agent gets one [short rule](core/awareness.md) with four checks to make before finishing a change to money, stock, balances or other shared state. It also says where the ScopeKit commands are, and your agent decides when to use them.
 
 ```text
 Set up ScopeKit Aware for me across projects. Do not change this project.
@@ -28,12 +28,12 @@ Set up ScopeKit Aware for me across projects. Do not change this project.
 1. Check for Git and Python 3.10+. Stop if either is missing.
 2. Clone https://github.com/shashwat2048/scopekit to ~/scopekit.
    If it exists, confirm its origin is that repository and reuse it.
-   If it is older than 2.1.1 with no local changes on main, run
+   If it is older than 2.1.2 with no local changes on main, run
    git pull --ff-only. Never overwrite local work.
 3. Read kit.py and engine/install.py there before running them. Below,
    KIT means: python3 -I ~/scopekit/kit.py
    On Windows: py -3 -I "$HOME\scopekit\kit.py"
-   Run KIT --version. Stop if it is below 2.1.1.
+   Run KIT --version. Stop if it is below 2.1.2.
 4. Run KIT doctor --global to detect my clients and any existing install.
    Check this project's AGENTS.md, .claude/rules and .scopekit for
    ScopeKit content too. Report any overlap and leave it in place.
@@ -63,12 +63,12 @@ Set up ScopeKit Complete in this Git project only.
 1. Check for Git and Python 3.10+. Stop if either is missing.
 2. Clone https://github.com/shashwat2048/scopekit.git to ~/scopekit,
    outside this project. If it exists, confirm its origin is that
-   repository and reuse it. If it is older than 2.1.1 with no local
+   repository and reuse it. If it is older than 2.1.2 with no local
    changes on main, run git pull --ff-only. Never overwrite local work.
 3. Read kit.py and engine/install.py there before running them. Below,
    KIT means: python3 -I ~/scopekit/kit.py
    On Windows: py -3 -I "$HOME\scopekit\kit.py"
-   Run KIT --version. Stop if it is below 2.1.1.
+   Run KIT --version. Stop if it is below 2.1.2.
 4. From the project root run KIT doctor and KIT doctor --global. If either
    shows a receipt or bundle, or .scopekit exists here, stop and explain
    my options. Do not change that install.
@@ -270,14 +270,21 @@ ScopeKit needs Git and Python 3.10+. It is tested locally on macOS, with CI jobs
 
 ## Evidence and transparency
 
-**ScopeKit has not been shown to save tokens, time or money.** The only live benchmark tested v1.3.0, and v2.x performance is unmeasured.
+**The 2.1.2 Aware checklist helped agents catch failures the bug report didn't mention, on hard tasks in small test apps. It does not save tokens, time or money.**
 
-- **Same results.** Claude Code solved 74 of 77 matched runs both with and without ScopeKit.
-- **Higher cost.** With ScopeKit, 57 of the 77 pairs cost more and 51 took longer.
-- **One narrow gain.** On an extra inventory rollback check, 6 of 8 runs passed with ScopeKit and 2 of 8 without.
-- **Small scope.** The pilot covered one synthetic Python project and one client.
+| Claude Code with Haiku 5.5 | Without ScopeKit | With the checklist |
+| --- | ---: | ---: |
+| Class-booking app, 12 sessions each | 31% | 100% |
+| Points transfer, 7 sessions each | 0% | 97% |
+| Coupons and withdrawals, 10 sessions each | 88% | 100%, too close to call |
 
-Read the [full findings](benchmarks/agent_ab/results/final.md), [offline measurements](benchmarks/README.md), [verification report](VERIFICATION.md) and [CI workflow](.github/workflows/ci.yml).
+The figures are the share of related failures caught, such as two people cancelling at once. The first row used the checklist alone, and the other two used the exact 2.1.2 rule.
+
+- **It costs more.** Sessions on risky fixes cost about 30 to 130 percent more, because the agent checks more. A one-word typo fix cost 3 percent more.
+- **Earlier versions did not help.** The 2.1.1 rule showed no benefit over plain Claude Code, and agents never ran its commands. In a v1.3.0 pilot, both sides solved 74 of 77 runs and ScopeKit cost more in 57 pairs.
+- **The scope is small.** We wrote the test apps ourselves, used one client and ran few sessions. One comparison departed from its plan. Results for Cursor, Codex and large codebases are unmeasured.
+
+Read the [Aware benchmark](benchmarks/aware_ab/README.md), [v1.3.0 pilot](benchmarks/agent_ab/results/final.md), [offline measurements](benchmarks/README.md), [verification report](VERIFICATION.md) and [CI workflow](.github/workflows/ci.yml).
 
 ## Available on Agensi
 

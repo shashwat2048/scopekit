@@ -1,4 +1,16 @@
-# ScopeKit 2.1.1 verification
+# ScopeKit 2.1.2 verification
+
+24 December 2026 · tag `v2.1.2`
+
+**Local checks on macOS arm64.** Python 3.10.22, 3.13.3 and 3.14.5 each ran 112 tests with no failures and two optional browser skips. The browser tests then passed separately with Chromium on Python 3.14.5. The consistency check, offline benchmark report, Orderdesk report and release archive also passed.
+
+**Live sessions.** The [Aware benchmark](benchmarks/aware_ab/README.md) used the exact rule text in this release for rounds 3 and 4. It also reports the rounds that found no benefit or were inconclusive.
+
+**Hosted CI.** The tag is created only after every job passes on its commit. See the [workflow runs](https://github.com/shashwat2048/scopekit/actions/workflows/ci.yml) for Linux, macOS and Windows results.
+
+**Not checked.** The rule has not been measured in Cursor, Codex or other clients, or on large codebases. The Complete project guide does not include the new checklist.
+
+## Historical 2.1.1 verification
 
 24 December 2026 · tag `v2.1.1`
 

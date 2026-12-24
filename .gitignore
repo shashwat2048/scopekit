@@ -10,6 +10,7 @@ dist/
 benchmark-private/
 .claude/settings.local.json
 benchmarks/agent_ab/ab.py
+benchmarks/aware_ab/run.py
 benchmarks/agent_ab/raw/
 benchmarks/agent_ab/runs/
 benchmarks/agent_ab/results/report.md

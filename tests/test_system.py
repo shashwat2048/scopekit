@@ -101,7 +101,7 @@ class KitTests(unittest.TestCase):
         rule=(self.home/'.scopekit/CURSOR.md').read_text()
         self.assertIn(str(KIT/'kit.py'),rule)
         self.assertNotIn('$HOME',rule)
-        self.assertLessEqual(len((KIT/'core/awareness.md').read_text().split()),120)
+        self.assertLessEqual(len((KIT/'core/awareness.md').read_text().split()),180)
         for file in (path,self.home/'.claude/rules/scopekit.md'):
             body=file.read_text()
             self.assertEqual(body.count(rule),1)
@@ -119,8 +119,14 @@ class KitTests(unittest.TestCase):
 
     def test_awareness_leads_with_failure_checks(self):
         rule=(KIT/'core/awareness.md').read_text(encoding='utf8')
-        self.assertLess(rule.index('--ref risk'),rule.index('find SYMBOL'))
-        self.assertIn("Prefer the project's own tools",rule)
+        # The checks stand on their own. In the 2.1.1 sessions no agent ran a command to fetch them.
+        checks,commands=rule.split('For more, run',1)
+        for text in ('writes the same data','two processes','under a new ID','fail halfway','Skip them for other changes'):
+            self.assertIn(text,checks)
+        self.assertNotIn('kit.py',checks)
+        self.assertIn('--ref risk',commands)
+        self.assertIn("Prefer the project's own tools",commands)
+        self.assertIn('without editing',commands)
         # The rule must name a note that this release can print from another project.
         note=self.cli('skills','backend-systems','--ref','risk')
         self.assertIn('Race two cancellations',note)

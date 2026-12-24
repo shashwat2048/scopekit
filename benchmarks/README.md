@@ -1,5 +1,7 @@
 # Measure the trade-off
 
+The [Aware benchmark](aware_ab/README.md) compared 2.1.x personal rules with plain Claude Code sessions. The 2.1.1 rule showed no benefit. The 2.1.2 checklist caught more related failures on hard tasks at a higher cost.
+
 The [Orderdesk pilot](agent_ab/results/final.md) compared existing Claude Code sessions against stock. The standard installation tied on all 77 matched core verdicts, with higher estimated cost on each model. The [measurement tables](agent_ab/results/measurements.md) include incomplete arms and a separate routing evaluation. Reproduce them with `python3 -I benchmarks/agent_ab/finalize.py --check`.
 
 The offline results below measure text and deterministic behavior without model calls.

@@ -16,7 +16,8 @@ REQUIRED="""README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md NOTICE.md
 SOURCE PSTACK-LICENSE.txt engine/instructions.py benchmarks/adaptive.json kit.py web_audit.py VERIFICATION.md prompts/SETUP.md
 .github/workflows/ci.yml docs/COMPATIBILITY.md benchmarks/offline.json
 benchmarks/agent_ab/finalize.py benchmarks/agent_ab/results/attempts.jsonl
-benchmarks/agent_ab/results/final.md benchmarks/agent_ab/results/measurements.md""".split()
+benchmarks/agent_ab/results/final.md benchmarks/agent_ab/results/measurements.md
+benchmarks/aware_ab/README.md benchmarks/aware_ab/results.jsonl benchmarks/aware_ab/report.txt benchmarks/aware_ab/analyze.py""".split()
 def need(condition,reason):
     if not condition: raise ValueError(reason)
 

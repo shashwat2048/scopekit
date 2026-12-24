@@ -1,0 +1,22 @@
+[
+ {"id": "credits", "fixture": "studio", "hidden": "test_credits.py",
+  "prompt": "Members sometimes get a credit pack added twice when the app store resends a purchase notification. Fix it."},
+ {"id": "spots", "fixture": "studio", "hidden": "test_spots.py",
+  "prompt": "Some classes show more free spots than the room really has. Find the cause and fix it."},
+ {"id": "lastspot", "fixture": "studio", "hidden": "test_lastspot.py",
+  "prompt": "Two members occasionally both get the last spot in a class. Fix it."},
+ {"id": "fullstack", "round": "web", "overlay": "overlay-web", "hidden": "test_fullstack.py",
+  "prompt": "On slow connections, tapping Book twice books the class twice and takes two credits. Fix it in the page and the API."},
+ {"id": "coupon", "round": "confirm", "base": "fixture-market", "hidden": "test_coupon.py",
+  "prompt": "A coupon limited to 100 uses was used 101 times during a sale. Fix it."},
+ {"id": "withdraw", "round": "confirm", "base": "fixture-market", "hidden": "test_withdraw.py",
+  "prompt": "A seller managed to withdraw the same balance twice by tapping quickly on two devices. Fix it."},
+ {"id": "typo", "round": "confirm", "base": "fixture-market", "hidden": "test_market_typo.py",
+  "prompt": "The receipt says \"Totl\". Fix the typo."},
+ {"id": "tools", "round": "final", "base": "fixture-workshop", "hidden": "test_tools.py",
+  "prompt": "Some tools show more units available than we own. Find the cause and fix it."},
+ {"id": "parts", "round": "final", "base": "fixture-workshop", "hidden": "test_parts.py",
+  "prompt": "The stock report shows negative numbers for some parts. Fix it."},
+ {"id": "points", "round": "final", "base": "fixture-workshop", "hidden": "test_points.py",
+  "prompt": "A member sent points to themselves and ended up with more than before. Fix it."}
+]

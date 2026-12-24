@@ -1,11 +1,14 @@
 ## ScopeKit
 
-From the project root, use `python3 -I "$HOME/scopekit/kit.py"` when it checks a specific risk or narrows a search. Decide independently. Skip it when the answer is clear. Prefer the project's own tools and same-named skills.
+When a change touches money, stock, balances, limited capacity or other shared state, do these before you finish, even if the request does not mention them. Skip them for other changes.
 
-For payments, inventory, retries or concurrent writes, append `skills backend-systems --ref risk`. Check every writer, replay under a new event ID, concurrent cancellation and partial rollback.
+1. Find every function that writes the same data. Fix the same fault there too.
+2. Assume two processes run the code at once. Read and write inside one write transaction, or use a conditional update and check the affected row count.
+3. Assume the same operation arrives again, including under a new ID.
+4. Make each multi-step operation fail halfway and confirm that nothing is left behind.
 
-Use `skills ss-fullstack` for API contracts and `skills ui-review` for rendered checks. `skills` lists the rest.
+Reproduce each one that applies with a short test. Say which ones you did not cover.
 
-To navigate, append `find SYMBOL`, `deps FILE`, `tests FILE`, `changes` or `map`, with `--limit 5`. Confirm test assertions.
+For more, run `python3 -I "$HOME/scopekit/kit.py"` from the project root with `skills backend-systems --ref risk`, `skills ss-fullstack`, `skills ui-review`, `find SYMBOL`, `deps FILE`, `tests FILE`, `changes` or `map`. Prefer the project's own tools and same-named skills.
 
-Respect project rules and permissions. Keep inquiries read-only. If unavailable, continue normally.
+Respect project rules and permissions. In reviews and questions, report these risks without editing.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.2 · checks in the rule
+
+- Put four checks directly in the Aware rule for changes to money, stock, balances, limited capacity or other shared state. Agents no longer need to run a command to see them, and other changes skip them.
+- Ask agents to report these risks without editing during reviews and questions.
+- Publish the Aware benchmark with its tasks, hidden checks, session records and scoring script. It includes the rounds that showed no benefit or were inconclusive.
+
+In small test apps the checklist helped Claude Code catch far more related failures on hard tasks. Those sessions cost about 30 to 130 percent more. Refresh a personal Aware install with `update --global`, then replace any copy pasted into Cursor.
+
 ## 2.1.1 · reachable failure checks
 
 - Print companion notes with `skills NAME --ref NOTE`. `skills NAME` now lists its notes and their folder, so relative links work from any project.
