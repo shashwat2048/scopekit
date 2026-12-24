@@ -85,6 +85,59 @@ class KitTests(unittest.TestCase):
         self.assertIn('~decl Props',self.cli('outline','web/components/Cart.tsx'))
         self.assertIn('0 rows',self.cli('find','Bogus'))
 
+    def test_personal_awareness(self):
+        self.put('src/module.py','def resolve(): pass')
+        self.commit()
+        path=self.home/'.codex/AGENTS.md'
+        path.parent.mkdir()
+        original=b'# Personal\r\nKeep this.'
+        path.write_bytes(original)
+        args=['--global','--profile','aware','--agents','codex,cursor,claude']
+        self.cli('install',*args,'--dry-run')
+        self.assertEqual(path.read_bytes(),original)
+        self.cli('install',*args)
+        rule=(self.home/'.scopekit/CURSOR.md').read_text()
+        self.assertIn(str(KIT/'kit.py'),rule)
+        self.assertNotIn('$HOME',rule)
+        self.assertLessEqual(len((KIT/'core/awareness.md').read_text().split()),120)
+        for file in (path,self.home/'.claude/rules/scopekit.md'):
+            body=file.read_text()
+            self.assertEqual(body.count(rule),1)
+            self.assertIn('tests FILE',body)
+        self.assertIn('Already current',self.cli('update','--global'))
+        self.cli('verify','--global')
+        self.assertFalse((self.home/'.scopekit/skills').exists())
+        self.assertFalse((self.home/'.scopekit/bundle.json').exists())
+        self.assertFalse(list((self.home/'.scopekit-state').rglob('map.md')))
+        self.assertEqual(self.git('status','--porcelain'),'')
+        self.assertIn('src/module.py',self.cli('find','resolve'))
+        self.assertIn('designer',self.cli('skills'))
+        self.cli('uninstall','--global')
+        self.assertEqual(path.read_bytes(),original)
+
+    def test_aware_switch_and_undo(self):
+        self.cli('install','--global','--agents','codex','--profile','focused','--native','agents','--no-map')
+        native=self.home/'.agents/skills/repo-map/SKILL.md'
+        bundle=self.home/'.scopekit/bundle.json'
+        old=(native.read_bytes(),bundle.read_bytes())
+        self.cli('update','--global','--profile','aware')
+        self.assertFalse(native.exists() or bundle.exists())
+        self.cli('verify','--global')
+        self.cli('rollback','--global')
+        self.assertEqual((native.read_bytes(),bundle.read_bytes()),old)
+        self.cli('verify','--global')
+
+    def test_aware_conflicts(self):
+        self.cli('install','--profile','aware',expect=1)
+        for opts in (['--native','agents'],['--skills','designer']):
+            self.cli('install','--global','--profile','aware',*opts,expect=1)
+        self.cli('install','--global','--profile','aware','--agents','codex')
+        path=self.home/'.codex/AGENTS.md'
+        body=path.read_bytes().replace(b'find SYMBOL',b'CUSTOM')
+        path.write_bytes(body)
+        self.cli('update','--global',expect=1)
+        self.assertEqual(path.read_bytes(),body)
+
     def test_fullstack(self):
         self.backend()
         self.frontend()

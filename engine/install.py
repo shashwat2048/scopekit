@@ -45,13 +45,18 @@ def configuration(args, previous=None):
     last = previous or {}
     profile = args.profile or last.get("profile","fullstack")
     requested = csv(args.skills) if args.skills is not None else (last.get("skills",[]) if profile=="custom" else [])
-    skills = select(profile,requested)
+    if profile == "aware":
+        if not args.shared or args.skills is not None or args.native not in (None,"off"):
+            raise ValueError("Use --profile aware with --global, without native skills or a skill list.")
+        skills = []
+    else:
+        skills = select(profile,requested)
     if args.agents is None and previous: agents=last["agents"]
     elif args.agents=="all": agents=list(AGENTS[:-1])
     elif args.agents in (None,"auto"): agents=detect(args.target)
     else: agents=csv(args.agents)
     if not agents or not set(agents)<=set(AGENTS): raise ValueError("Unknown agent. Use "+", ".join(AGENTS))
-    native=args.native or last.get("native","off")
+    native="off" if profile=="aware" else args.native or last.get("native","off")
     if native not in ("off","agents","claude"): raise ValueError("Invalid native selection")
     return dict(version=VERSION,profile=profile,skills=skills,agents=sorted(agents),native=native)
 
@@ -116,7 +121,27 @@ def atomic(path, old, data, mode=None):
 def managed_block(text):
     return START+b"\n"+text.encode()+END
 
+def awareness():
+    # Point at this trusted checkout, never at a project's local kit.py.
+    text=(ROOT/"core/awareness.md").read_text(encoding="utf-8")
+    path=str(ROOT/"kit.py")
+    if not re.fullmatch(r"[\w ./~:()\\-]+",path):
+        raise ValueError("Choose a simple ScopeKit checkout path without shell or markup characters.")
+    command=('py -3' if os.name=='nt' else 'python3')+' -I "'+path+'"'
+    return text.replace('python3 -I "$HOME/scopekit/kit.py"',command)
+
 def render(conf, shared):
+    if conf.get("profile")=="aware":
+        if not shared or conf["skills"] or conf["native"]!="off":
+            raise ValueError("Invalid personal awareness configuration")
+        rule=awareness()
+        files,blocks={},{}
+        for target in sorted({GLOBAL[x] for x in conf["agents"]}):
+            if target.startswith(".scopekit/"):
+                files[target]=rule.encode()
+            else:
+                blocks[target]=managed_block(rule)
+        return files,blocks
     prefix="~/.scopekit" if shared else ".scopekit"
     files={}
     names=conf["skills"]
@@ -289,6 +314,14 @@ def rollback(base,state,dry):
             if k!="!state" and v["mode"] is not None:
                 os.chmod(safe(base,k),v["mode"])
 
+def choose_profile(args):
+    base=Path.home().resolve() if args.shared else args.target
+    _,prior=inspect_state(base,args.shared)
+    default=prior["config"]["profile"] if prior and prior["config"]["profile"]=="aware" else "fullstack"
+    args.profile=input(f"Profile [{default}]: ").strip() or default
+    if args.profile=="custom": args.skills=input("Skills, comma-separated: ").strip()
+    args.agents=input("Agents [auto]: ").strip() or "auto"
+
 def run(args):
     shared=args.shared
     base=Path.home().resolve() if shared else args.target
@@ -305,13 +338,12 @@ def run(args):
         if action=="uninstall" and not prior:
             print("No locally owned installation. No changes.")
             return
-        if args.interactive:
-            args.profile=input("Profile [fullstack]: ").strip() or "fullstack"
-            if args.profile=="custom": args.skills=input("Skills, comma-separated: ").strip()
-            args.agents=input("Agents [auto]: ").strip() or "auto"
         conf=configuration(args,prior and prior["config"]) if action!="uninstall" else None
         if conf:
-            print(conf["profile"],len(conf["skills"]),"workflows ·",", ".join(conf["agents"]), "· native:", conf["native"])
+            if conf["profile"]=="aware":
+                print("aware · personal rule only ·",", ".join(conf["agents"]))
+            else:
+                print(conf["profile"],len(conf["skills"]),"workflows ·",", ".join(conf["agents"]), "· native:", conf["native"])
             if not shared and (Path.home()/".scopekit/bundle.json").exists():
                 print("Personal ScopeKit found. Check duplicate instruction sources with doctor.")
             if shared:

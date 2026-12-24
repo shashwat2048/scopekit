@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 · personal awareness
+
+- Add an optional personal rule with command examples and task cues. It uses the trusted checkout directly, without installing workflows or generating a map.
+- Keep standalone use and existing profiles available. Switching to awareness removes only previously managed bundle content, subject to ownership checks.
+
 ## 2.0.0 · on-demand repository tools
 
 - Use navigation and verification directly from a trusted checkout. No setup, persistent rules or routing step is required.

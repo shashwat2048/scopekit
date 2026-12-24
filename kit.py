@@ -56,7 +56,7 @@ def parser():
             a.add_argument("--dry-run",action="store_true")
             a.add_argument("--verbose",action="store_true")
         if name in ("install","update"):
-            a.add_argument("--profile",choices=[*PROFILES,"custom"])
+            a.add_argument("--profile",choices=[*PROFILES,"custom","aware"],help="aware installs a personal rule only (--global)")
             a.add_argument("--skills",help="Comma-separated names for custom")
             a.add_argument("--agents",help="auto, all or comma-separated "+", ".join(install.AGENTS))
             a.add_argument("--native",choices=["off","agents","claude"],help="Optional thin native picker files")
@@ -249,7 +249,16 @@ def main():
     if args.cmd=="library": return library(" ".join(args.query),args.guide)
     if args.cmd=="snippet": return snippet(args.item)
     if args.cmd in ("install","update","verify","uninstall","rollback"):
+        if args.interactive: install.choose_profile(args)
         mapping=args.cmd in ("install","update") and not args.no_map and not args.dry_run
+        if mapping and args.shared:
+            # A plain update retains the installed personal profile.
+            profile=args.profile
+            if not profile:
+                _,receipt=install.inspect_state(Path.home().resolve(),True)
+                profile=receipt["config"]["profile"] if receipt else None
+            if profile=="aware":
+                mapping=False
         if mapping:
             if not (args.target/".git").exists():
                 print("No Git root at target. Workflows available independently of map.")

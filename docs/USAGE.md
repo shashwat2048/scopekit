@@ -6,9 +6,10 @@
 
 Keep the trusted toolkit directory separate. Set `SK="$HOME/scopekit/kit.py"` in each shell or use its actual absolute path. All examples below run at the **application root**. On Windows use `$SK = "$HOME\scopekit\kit.py"` in PowerShell and replace `python3` with `py -3`. Use `--target "path with spaces"` after the subcommand to choose another application.
 
-- **Standalone** needs only the trusted checkout. Start with a [single command](../README.md#quick-start). No installation, persistent rules or client setup is needed.
+- **Standalone** needs only the trusted checkout. Start with the [Standalone prompt](../README.md#standalone). No installation, persistent rules or client setup is needed.
 - **Project** is the default scope only when you explicitly install. The installer adds a self-contained `.scopekit` directory, plus instructions for the chosen clients. Use this for a team or to test safely.
-- **Personal** uses your home directory. Run `python3 -I "$SK" install --global --profile focused --agents cursor,codex,claude --no-map --dry-run`. Review the preview before applying it. Cursor User Rules require a manual step. Private maps are optional. Global install without `--no-map` also maps the current Git root if present.
+- **Aware** is the smallest personal setup. It adds one short rule per client, copies no workflows and builds no map. Use the [Aware prompt](../README.md#aware-recommended). `--profile aware` requires `--global` and cannot be combined with native pickers or `--skills`.
+- **Personal** with copied workflows uses your home directory. Run `python3 -I "$SK" install --global --profile focused --agents cursor,codex,claude --no-map --dry-run`. Review the preview before applying it. Cursor User Rules require a manual step. Private maps are optional. Global install without `--no-map` also maps the current Git root if present.
 - **Existing custom setup** deserves a preview. Run `doctor` and `install --dry-run` first. There is no automatic migration of older Devkit content. Preserve prior hooks and maps, compare overlapping triggers and choose a single instruction source. Do not paste a second personal rule over the old one.
 
 ```sh
@@ -110,7 +111,7 @@ Managed sections start with `<!-- scopekit:start -->` and end with `<!-- scopeki
 The receipt lives in `~/.scopekit-state/<project-path-hash>/owned.json` or `~/.scopekit-state/global/owned.json`. Private `undo-*` directories hold numbered originals and a record. Cache files are `map.json` and `map.md`. They can contain sensitive names or instruction text. Do not commit or share this folder.
 
 ```sh
-# Keep the original selection when moving from 1.3.1 to 2.0.0.
+# Keep the original selection when moving to a newer release.
 python3 -I "$SK" update --dry-run
 python3 -I "$SK" update
 python3 -I "$SK" verify
