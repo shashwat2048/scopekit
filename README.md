@@ -240,6 +240,12 @@ ScopeKit needs Git and Python 3.10+. It is tested locally on macOS, with CI jobs
 
 Read the [full findings](benchmarks/agent_ab/results/final.md), [offline measurements](benchmarks/README.md), [verification report](VERIFICATION.md) and [CI workflow](.github/workflows/ci.yml).
 
+## Available on Agensi
+
+ScopeKit is also available for free on Agensi, an AI agent skills marketplace.
+
+[![Available on Agensi](https://img.shields.io/badge/Get_ScopeKit_on-Agensi-8B5CF6?style=for-the-badge)](https://agensi.io/skills/scopekit)
+
 ## License, contributing and acknowledgements
 
 ScopeKit is available under the [MIT license](LICENSE). Eight workflows are adapted from pstack, with [credits and notices](NOTICE.md).
