@@ -12,8 +12,8 @@ ScopeKit helps your coding agent navigate a repository, find the relevant code, 
 
 | Mode | Best for | What it adds |
 | --- | --- | --- |
-| 🧭 [Aware](#aware-recommended) | Everyday work across all your projects | One short personal rule per client |
-| 📦 [Complete](#complete) | One project, or a team sharing a repo | Project instructions and all 27 workflows |
+| 🧭 [Aware](#aware-recommended) | Everyday work across all your projects | One short personal rule per client, with the four checks |
+| 📦 [Complete](#complete) | One project, or a team sharing a repo | Project instructions and all 27 workflows, without the four checks |
 | ⚡ [Standalone](#standalone) | Trying it once | Nothing beyond the ScopeKit checkout |
 
 You need Git, Python 3.10+ and an agent that can run terminal commands. These instructions cover 2.1.2. Already using ScopeKit? [Upgrade with one prompt](#upgrade-to-the-latest-version).
@@ -56,6 +56,8 @@ Keep `~/scopekit` in place afterwards, because the rule points to it.
 ### Complete
 
 Your project gets its own instructions and a copy of all 27 workflows, using the `fullstack` profile. You can review everything as a normal Git diff before sharing it.
+
+Complete does not include the four checks from the Aware rule. Its instructions only ask your agent to check a failure path when money, retries, schemas or access change. The 2.1.2 results under [Evidence](#evidence-and-transparency) come from the four checks, so choose Aware if those are what you want.
 
 ```text
 Set up ScopeKit Complete in this Git project only.
