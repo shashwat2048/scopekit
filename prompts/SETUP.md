@@ -1,6 +1,6 @@
 # Optional installation prompts
 
-New to ScopeKit? Start with the three modes in the [README](../README.md#quick-start). [Aware](../README.md#aware-recommended) suits most people, and [Standalone](../README.md#standalone) installs nothing. The prompts below cover other persistent setups, updates and troubleshooting. The maintainer sets the clone URL through [SOURCE](../SOURCE). Before publication, use the local [quick start](../README.md#quick-start). A placeholder is never a download location. On Windows substitute `py -3` for `python3`. Keep the application root selected throughout. Check the reviewed version before installation. These setup checks are separate from everyday tasks, which can skip all workflows and commands.
+New to ScopeKit? Start with the three modes in the [README](../README.md#quick-start). [Aware](../README.md#aware-recommended) suits most people, and [Standalone](../README.md#standalone) installs nothing. To upgrade everything you already have, use the [upgrade prompt](../README.md#upgrade-to-the-latest-version). The prompts below cover other persistent setups, project updates and troubleshooting. The maintainer sets the clone URL through [SOURCE](../SOURCE). Before publication, use the local [quick start](../README.md#quick-start). A placeholder is never a download location. On Windows substitute `py -3` for `python3`. Keep the application root selected throughout. Check the reviewed version before installation. These setup checks are separate from everyday tasks, which can skip all workflows and commands.
 
 ## 1. Universal
 

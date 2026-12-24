@@ -16,7 +16,7 @@ ScopeKit helps your coding agent navigate a repository, find the relevant code, 
 | 📦 [Complete](#complete) | One project, or a team sharing a repo | Project instructions and all 27 workflows |
 | ⚡ [Standalone](#standalone) | Trying it once | Nothing beyond the ScopeKit checkout |
 
-You need Git, Python 3.10+ and an agent that can run terminal commands. These instructions cover 2.1.0.
+You need Git, Python 3.10+ and an agent that can run terminal commands. These instructions cover 2.1.0. Already using ScopeKit? [Upgrade with one prompt](#upgrade-to-the-latest-version).
 
 ### Aware (recommended)
 
@@ -202,19 +202,58 @@ Suggested tests are matched by path, so read the assertions before relying on th
 
 ## Upgrade, switch modes and uninstall
 
+### Upgrade to the latest version
+
+Open a project that uses ScopeKit, or any project if you only have a personal setup, and paste this. It keeps the mode and clients you already chose.
+
+```text
+Upgrade my existing ScopeKit setup to the latest version.
+
+1. Find my ScopeKit checkout, usually ~/scopekit. Confirm its origin is
+   https://github.com/shashwat2048/scopekit. If there is no checkout,
+   clone that repository to ~/scopekit. If something else is there, stop.
+2. Below, KIT means: python3 -I ~/scopekit/kit.py
+   On Windows: py -3 -I "$HOME\scopekit\kit.py"
+   Use the real path if my checkout is elsewhere. Note KIT --version.
+3. If the checkout is on main with no local changes, run
+   git pull --ff-only there. Otherwise stop and keep my work. Show the
+   new version and summarize what CHANGELOG.md says changed.
+4. Run KIT doctor --global, then KIT doctor from this project's root.
+   Upgrade only a scope that shows a receipt. If neither does, the
+   checkout was all I had to upgrade. If a bundle has no receipt, my
+   team may own it, so leave it and tell me.
+5. Preview each scope that has a receipt:
+   Personal: KIT update --global --no-map --dry-run
+   Project: KIT update --no-map --dry-run
+6. Stop on any conflict. If a preview removes files, show me first.
+   Otherwise run the same command without --dry-run, then
+   KIT verify --global or KIT verify to match.
+7. If I use Cursor with a personal install, show me ~/.scopekit/CURSOR.md
+   to replace the older ScopeKit text in User Rules. Tell me if
+   ~/.cursor/rules also holds an old ScopeKit rule.
+8. Report the old and new versions and what changed. Remind me to open
+   a new chat.
+
+Do not switch modes, change my other rules, commit or push.
+```
+
+Run it again in each project that has its own Complete install.
+
+### Switch modes or uninstall
+
 Use one mode per client, so your agent doesn't load the same guidance twice. Update your `~/scopekit` checkout first, then set `SK="$HOME/scopekit/kit.py"`. Every command below is a preview. Repeat it without `--dry-run` to apply it.
 
 | Goal | Preview command, after `python3 -I "$SK"` |
 | --- | --- |
-| Upgrade a project install | `update --no-map --dry-run` |
-| Upgrade a personal install | `update --global --no-map --dry-run` |
+| Update a project install | `update --no-map --dry-run` |
+| Update a personal install | `update --global --no-map --dry-run` |
 | Switch a personal install to Aware | `update --global --profile aware --native off --no-map --dry-run` |
 | Remove a project install | `uninstall --dry-run` |
 | Remove a personal install | `uninstall --global --dry-run` |
 
 **Moving from a project install to Aware?** Remove the project install first, from that project's root, then use the [Aware prompt](#aware-recommended). If your team shares those files, agree on it with them before removing anything.
 
-In Cursor, also replace or delete the ScopeKit text you pasted into User Rules. See [ownership and recovery](docs/USAGE.md#ownership-and-recovery) for conflicts and rollback, or the [setup prompts](prompts/SETUP.md) for updates and troubleshooting.
+In Cursor, also replace or delete the ScopeKit text you pasted into User Rules. See [ownership and recovery](docs/USAGE.md#ownership-and-recovery) for conflicts and rollback, or the [setup prompts](prompts/SETUP.md) for other setups and troubleshooting.
 
 ## Compatibility
 
