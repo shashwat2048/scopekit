@@ -1,4 +1,21 @@
-# ScopeKit 2.0.0 verification
+# ScopeKit 2.1.0 verification
+
+24 December 2026 · revision `216d329` · tag `v2.1.0`
+
+**Hosted CI.** All eight jobs passed in [run 51539024534](https://github.com/shashwat2048/scopekit/actions/runs/51539024534). They cover the offline suite on Linux, macOS and Windows with Python 3.10 and 3.13, the Chromium browser tests on Linux and the release archive.
+
+**Local checks on macOS arm64.** Python 3.10.22, 3.13.3 and 3.14.5 each ran 105 tests, with 103 passes and two optional browser skips. The browser tests then passed separately with Chromium on Python 3.14.5. The consistency check, offline benchmark report and Orderdesk report also reproduced.
+
+**Setup modes.** Aware, Complete and Standalone were exercised in disposable homes and projects, using the commands printed in the README.
+
+- Standalone and Aware left the practice project byte-for-byte unchanged.
+- Complete kept existing `AGENTS.md` text. Uninstalling restored the original file.
+- A personal 1.3.1 install switched to Aware. Its workflow copies were removed and unrelated Codex instructions were kept.
+- The test suite covers Aware previews, repeat updates, refusal on edited content, rollback and removal.
+
+**Not checked.** No live client session tested whether an agent loads or follows the Aware rule, and the README setup prompts were not run by an agent. Token, time and cost effects of 2.x are unmeasured. `doctor` does not warn when a project install overlaps a personal Aware rule.
+
+## Historical 2.0.0 verification
 
 All 102 tests passed on macOS arm64 with Python 3.13.3 and Chromium enabled. Python 3.10.22 and 3.14.5 each passed 100 with two optional browser skips. A disposable mixed project and home stayed byte-for-byte unchanged across navigation, change review, both doctor modes and a specialist lookup. The suite also exercised literal paths, ignored tracked files, links and the optional four-workflow `focused` profile.
 
@@ -58,4 +75,4 @@ The callback sample is a proxy for timing during one rotation. It cannot establi
 
 ## Remaining verification
 
-Hosted CI, Linux and Windows for this patch, fresh client discovery, remote Figma delivery and production systems remain unverified. The synthetic service and browser fixtures do not establish correctness in an application. See [client acceptance](docs/COMPATIBILITY.md#five-minute-client-acceptance-test).
+Fresh client discovery, remote Figma delivery and production systems remain unverified. The synthetic service and browser fixtures do not establish correctness in an application. See [client acceptance](docs/COMPATIBILITY.md#five-minute-client-acceptance-test).
