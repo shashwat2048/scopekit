@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.1.4 · a narrower rule
 
 - Narrow the Aware rule to lower its cost on ordinary bugs. The checks now apply to money, stock, balances, limited capacity and the status of an order, booking or payment. "Other shared state" is gone, because agents read it as almost any database code.
 - Ask agents to leave unrelated features alone, and to test only the checks that could happen in the code at hand. The four checks are otherwise unchanged.
 
-In a small check on three known tasks with Haiku 5.5, nine sessions each, this wording and 2.1.3 both caught 36 of 36 related failures. Sessions with no rule caught 9 of 36. On those tasks it cost about the same as 2.1.3. Ordinary bugs were checked in only six sessions per version, so no saving is claimed. The session records are not published.
+In a small check on three known tasks with Haiku 5.5, nine sessions each, this wording and 2.1.3 both caught 36 of 36 related failures. Sessions with no rule caught 9 of 36. On those tasks it cost about the same as 2.1.3. Ordinary bugs were checked in only six sessions per version, so no saving is claimed. The session records are not published. Refresh a personal Aware install with `update --global`, then replace any copy pasted into Cursor.
 
 ## 2.1.3 · safer advice for simultaneous writes
 

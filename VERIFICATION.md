@@ -1,4 +1,18 @@
-# ScopeKit 2.1.3 verification
+# ScopeKit 2.1.4 verification
+
+25 December 2026 · tag `v2.1.4`
+
+**Local checks on macOS arm64.** All 112 tests passed on Python 3.13.3 with Chromium enabled. Python 3.10.22 and 3.14.5 each ran them with no failures and two optional browser skips. The consistency check, offline benchmark report, Orderdesk report, Aware report and release archive also passed.
+
+**Upgrade.** In a disposable home, an Aware install for Claude Code, Codex and Cursor moved from 2.1.3 to 2.1.4 with `update --global`. All three files received the new wording and personal text was kept. Rollback restored the 2.1.3 files, and uninstalling restored the original file.
+
+**Hosted CI.** Create the tag only after every job passes on its commit. See the [workflow runs](https://github.com/shashwat2048/scopekit/actions/workflows/ci.yml) for Linux, macOS and Windows results.
+
+**Live sessions.** 27 Claude Code sessions with Haiku 5.5 compared no rule, the 2.1.3 rule and this rule on three tasks from the [Aware benchmark](benchmarks/aware_ab/README.md), nine sessions each. Every session made the requested fix. This rule and 2.1.3 each caught 36 of 36 related failures, and sessions with no rule caught 9 of 36. This rule cost 2.7 times as much as no rule on these tasks, close to 2.1.3. The tasks were already known. The session records are not published.
+
+**Not checked.** The effect on ordinary bugs was sampled in only six sessions per version, so no saving is claimed. The narrower wording could miss failures outside the areas it names. It has not been measured in other clients.
+
+## Historical 2.1.3 verification
 
 25 December 2026 · tag `v2.1.3`
 
