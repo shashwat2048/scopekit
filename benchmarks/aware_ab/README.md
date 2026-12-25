@@ -28,6 +28,20 @@ Reproduce the figures with `python3 -I benchmarks/aware_ab/analyze.py benchmarks
 
 The protocol and its dated changes follow.
 
+## Later sessions, 25 December 2026
+
+These 80 sessions are separate from the 163 above. Their records are not published, and `analyze.py` does not cover them. All used Claude Code 2.1.355 with Sonnet 5.6, Opus 5.6 and Haiku 5.5, at 70, 20 and 10 percent of sessions.
+
+**A line about corrections, not adopted.** It asked agents to add a test after the user corrects a repeated mistake. In 40 matched pairs, mostly on a new parcel delivery app, it was compared with the 2.1.3 rule.
+
+| | 2.1.3 | With the line |
+| --- | ---: | ---: |
+| Requested checks passed | 71/71 | 71/71 |
+| Related failures caught | 104/107 | 105/107 |
+| Corrections that gained a test which fails on the original bug | 16/16 | 16/16 |
+
+Agents already added the test, so the line failed the rule set before the run. Mean cost rose 6 percent, with a 95 percent interval from -3 to +16.
+
 ## Setup
 
 | Part | Choice |

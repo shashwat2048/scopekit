@@ -286,7 +286,7 @@ The figures are the share of related failures caught, such as two people cancell
 
 - **It costs more.** Sessions on risky fixes cost about 30 to 130 percent more, because the agent checks more. A one-word typo fix cost 3 percent more.
 - **Earlier versions did not help.** The 2.1.1 rule showed no benefit over plain Claude Code, and agents never ran its commands. In a v1.3.0 pilot, both sides solved 74 of 77 runs and ScopeKit cost more in 57 pairs.
-- **The scope is small.** We wrote the test apps ourselves, used one client and ran few sessions. One comparison departed from its plan. Results for Cursor, Codex and large codebases are unmeasured.
+- **The scope is small.** We wrote the test apps ourselves, used one client and ran few sessions. One comparison departed from its plan. No benefit has been shown for Cursor, Codex or large codebases.
 
 Read the [Aware benchmark](benchmarks/aware_ab/README.md), [v1.3.0 pilot](benchmarks/agent_ab/results/final.md), [offline measurements](benchmarks/README.md), [verification report](VERIFICATION.md) and [CI workflow](.github/workflows/ci.yml).
 
