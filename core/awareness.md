@@ -3,7 +3,7 @@
 When a change touches money, stock, balances, limited capacity or other shared state, do these before you finish, even if the request does not mention them. Skip them for other changes.
 
 1. Find every function that writes the same data. Fix the same fault there too.
-2. Assume two processes run the code at once. Read and write inside one write transaction, or use a conditional update and check the affected row count.
+2. Assume two processes run the code at once. Use a conditional update and check the affected row count, a unique constraint, or a lock before the read (`SELECT ... FOR UPDATE`, SQLite `BEGIN IMMEDIATE`). Plain transactions are not enough.
 3. Assume the same operation arrives again, including under a new ID.
 4. Make each multi-step operation fail halfway and confirm that nothing is left behind.
 

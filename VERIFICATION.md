@@ -1,4 +1,20 @@
-# ScopeKit 2.1.2 verification
+# ScopeKit 2.1.3 verification
+
+25 December 2026 · tag `v2.1.3`
+
+**Local checks on macOS arm64.** Python 3.12.16 and 3.14.5 each ran 112 tests with no failures and two optional browser skips. The consistency check, offline benchmark report and Orderdesk report also passed.
+
+**Upgrade.** In a disposable home, an Aware install for Claude Code, Codex and Cursor moved from 2.1.2 to 2.1.3 with `update --global`. All three files received the corrected second check, and personal text was kept. Uninstalling restored the original file.
+
+**Database behavior.** On PostgreSQL 16.15 at its default isolation level, two simultaneous withdrawals were each tried ten times. Reading and writing in one plain transaction overdrew the account every time. A conditional update and `SELECT ... FOR UPDATE` never did. For a payment reference arriving twice at once, a lock before the read recorded it twice every time, because there was no row to lock. A unique constraint never did. MySQL was not tested.
+
+**Hosted CI.** Create the tag only after every job passes on its commit. See the [workflow runs](https://github.com/shashwat2048/scopekit/actions/workflows/ci.yml) for Linux, macOS and Windows results.
+
+**Live sessions.** 32 Claude Code sessions with Haiku 5.5 compared this rule with the 2.1.2 rule on four tasks from the [Aware benchmark](benchmarks/aware_ab/README.md), 16 sessions each. Every session made the requested fix. The new rule caught 65 of 65 related failures and the old one 62 of 65. That is too few sessions to show an improvement. It shows no sign of harm. Median estimated cost was $0.0193 against $0.0167. The tasks were already known, and their apps use SQLite. The session records are not published.
+
+**Not checked.** The new rule has not been compared with no rule, or measured in other clients or on PostgreSQL projects. The browser tests were not run for this release.
+
+## Historical 2.1.2 verification
 
 24 December 2026 · tag `v2.1.2`
 

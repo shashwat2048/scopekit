@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.3 · safer advice for simultaneous writes
+
+- Correct the second check in the Aware rule. It said that reading and writing inside one transaction is enough. At the default isolation levels of PostgreSQL and MySQL, two transactions can still read the same value and overwrite each other. The rule now asks for a conditional update with its affected row count checked, a unique constraint, or a lock taken before the read.
+- State in the README that only Aware includes the four checks, and link to the website.
+
+The published benchmark measured the 2.1.2 wording. In a small check of 32 sessions, the new wording did no worse than the old one, 65 of 65 related failures against 62 of 65. See [verification](VERIFICATION.md). Refresh a personal Aware install with `update --global`, then replace any copy pasted into Cursor.
+
 ## 2.1.2 · checks in the rule
 
 - Put four checks directly in the Aware rule for changes to money, stock, balances, limited capacity or other shared state. Agents no longer need to run a command to see them, and other changes skip them.
